@@ -1,3 +1,15 @@
+---
+hashseal: "blake3:b913b6a41940ee1dc9e81bcc777008a31b7eb510f95b2b890759bd2d1c5ff314"
+hashseal_sig_format: ssh
+hashseal_scope: "*"
+hashseal_sig: |
+  -----BEGIN SSH SIGNATURE-----
+  U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgaxx/v2pQW7ju9GCsEIKd1Lo9qK
+  q0UWchFk8kvX165O4AAAAIaGFzaHNlYWwAAAAAAAAABnNoYTUxMgAAAFMAAAALc3NoLWVk
+  MjU1MTkAAABA1RC5lRJTC8zFERXwVfWpABa5DNPYfH8pGuMfv0wmjRTq4KiNnKvCCwCX3v
+  it5zz8vqzZ6zjM+X7mTwjEfbndCg==
+  -----END SSH SIGNATURE-----
+---
 # Universal Code v1.0.0
 
 **Canonical source**: https://github.com/monkeyking-hq/universal-code/blob/main/UC-v1.0.0.md

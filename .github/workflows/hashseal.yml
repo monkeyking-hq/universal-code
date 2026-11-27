@@ -1,0 +1,39 @@
+name: hashseal
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure openssh-client (ssh-keygen)
+        run: |
+          if ! command -v ssh-keygen >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq openssh-client
+          fi
+
+      - name: Install hashseal v0.7.0
+        env:
+          BASE_URL: "https://github.com/monkeyking-hq/hashseal/releases/download/v0.7.0"
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          trap 'rm -rf "$TMP"' EXIT
+          curl -fsSL "$BASE_URL/hashseal-x86_64-unknown-linux-gnu.tar.gz" -o "$TMP/hashseal-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSL "$BASE_URL/SHA256SUMS" -o "$TMP/SHA256SUMS"
+          (cd "$TMP" && sha256sum -c SHA256SUMS)
+          tar -xzf "$TMP/hashseal-x86_64-unknown-linux-gnu.tar.gz" -C "$TMP"
+          install -d -m 755 "$HOME/.local/bin"
+          install -m 755 "$TMP/hashseal" "$HOME/.local/bin/hashseal"
+          install -m 755 "$TMP/hashseal-check" "$HOME/.local/bin/hashseal-check"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/hashseal" --version
+
+      - name: Verify sealed & signed Universal Code files + lockfile
+        run: hashseal check --root .

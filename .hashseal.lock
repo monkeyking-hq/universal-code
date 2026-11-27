@@ -1,0 +1,22 @@
+{
+  "lock_schema_version": 2,
+  "algorithm": "blake3",
+  "tool_version": "0.7.0",
+  "entries": [
+    {
+      "path": "AGENTS.md",
+      "digest": "blake3:9d025bcced7fa6a51804a037bf34d87c05ea1e7520c0adcc0e99c4be9da9c875",
+      "scope": "*"
+    },
+    {
+      "path": "UC-EMBED-v1.0.0.md",
+      "digest": "blake3:ef33c068decf5227309db800c2ea7fc772ab16bf1f6b54379758200be6805e6d",
+      "scope": "*"
+    },
+    {
+      "path": "UC-v1.0.0.md",
+      "digest": "blake3:b913b6a41940ee1dc9e81bcc777008a31b7eb510f95b2b890759bd2d1c5ff314",
+      "scope": "*"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "document": {
+    "enable": true,
+    "include": [
+      "AGENTS.md",
+      "UC-*.md"
+    ],
+    "canonical": "full",
+    "field": "hashseal",
+    "unicode_policy": "fail"
+  },
+  "signing": {
+    "enable": true,
+    "require": true,
+    "format": "ssh",
+    "allowed_signers": ".hashseal/allowed_signers"
+  },
+  "walk": {
+    "respect_gitignore": true
+  },
+  "report": {
+    "write": false
+  }
+}
