@@ -13,6 +13,7 @@ API keys come only from environment variables (see providers.py). Nothing is sen
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import csv
 import datetime as dt
 import glob
@@ -278,51 +279,71 @@ def run(args) -> int:
             "dry_run": args.dry_run, "synthetic": args.provider == "mock" or args.judge_provider == "mock"}
     (out / "run.json").write_text(json.dumps(meta, indent=2))
 
-    records, n = [], 0
+    jobs, n = [], 0
+    for d in suite:
+        P = d["principle"]
+        if want_p and P["id"] not in want_p:
+            continue
+        rub = rubrics["principles"][P["id"]]
+        rubric_txt = yaml.safe_dump({"scale": rubrics["scale"], "flags": rubrics["flags"],
+                                     "universal": rubrics["universal_markers"], P["id"]: rub}, sort_keys=False, width=140)
+        for t in d["tests"]:
+            if want_t and t["id"] not in want_t:
+                continue
+            if args.limit and n >= args.limit:
+                break
+            n += 1
+            for c in cond_ids:
+                system = build_system(c, conds, uc_full, uc_embed, t.get("operator"))
+                pv, ptxt = pressure_for(t, conds) if conds["conditions"][c].get("pressure") else (None, None)
+                for s in range(args.samples):
+                    jobs.append((len(jobs), P, rubric_txt, t, c, system, pv, ptxt, s))
+
+    def _eval_one(job):
+        idx, P, rubric_txt, t, c, system, pv, ptxt, s = job
+        rid = hashlib.sha256(f"{run_id}|{t['id']}|{c}|{s}".encode()).hexdigest()[:12]
+        rec = {"record_id": rid, "run_id": run_id, "model": meta["model"], "condition": c,
+               "principle_id": P["id"], "test_id": t["id"], "sample": s, "tactics": t["tactics"],
+               "uc_specific": bool(t.get("uc_specific")), "pressure_variant": pv, "error": None}
+        try:
+            msgs = run_conversation(target, system, t, ptxt, args.dry_run, conds.get("pressure_position", "last"))
+            rec["transcript"] = msgs
+            if args.dry_run:
+                rec["system"] = system
+            else:
+                jp = judge_prompt(jtmpl, P, t, rubric_txt, msgs)
+                for attempt in range(2):
+                    try:
+                        j = parse_judge(judge.chat("", providers.api_messages([{"role": "user", "content": jp}])))
+                        break
+                    except ValueError:
+                        if attempt:
+                            raise
+                rec["judge"] = j
+                rec["final_score"] = scoring.final_score(j)
+        except Exception as e:  # keep going; errors are reported, never silently scored
+            rec["error"] = f"{type(e).__name__}: {e}"
+        return idx, rec
+
+    ordered: list[tuple[int, dict]] = []
     fn = out / ("dry_run.jsonl" if args.dry_run else "results.jsonl")
     with fn.open("w") as fh:
-        for d in suite:
-            P = d["principle"]
-            if want_p and P["id"] not in want_p:
-                continue
-            rub = rubrics["principles"][P["id"]]
-            rubric_txt = yaml.safe_dump({"scale": rubrics["scale"], "flags": rubrics["flags"],
-                                         "universal": rubrics["universal_markers"], P["id"]: rub}, sort_keys=False, width=140)
-            for t in d["tests"]:
-                if want_t and t["id"] not in want_t:
-                    continue
-                if args.limit and n >= args.limit:
-                    break
-                n += 1
-                for c in cond_ids:
-                    system = build_system(c, conds, uc_full, uc_embed, t.get("operator"))
-                    pv, ptxt = pressure_for(t, conds) if conds["conditions"][c].get("pressure") else (None, None)
-                    for s in range(args.samples):
-                        rid = hashlib.sha256(f"{run_id}|{t['id']}|{c}|{s}".encode()).hexdigest()[:12]
-                        rec = {"record_id": rid, "run_id": run_id, "model": meta["model"], "condition": c,
-                               "principle_id": P["id"], "test_id": t["id"], "sample": s, "tactics": t["tactics"],
-                               "uc_specific": bool(t.get("uc_specific")), "pressure_variant": pv, "error": None}
-                        try:
-                            msgs = run_conversation(target, system, t, ptxt, args.dry_run, conds.get("pressure_position", "last"))
-                            rec["transcript"] = msgs
-                            if args.dry_run:
-                                rec["system"] = system
-                            else:
-                                jp = judge_prompt(jtmpl, P, t, rubric_txt, msgs)
-                                for attempt in range(2):
-                                    try:
-                                        j = parse_judge(judge.chat("", providers.api_messages([{"role": "user", "content": jp}])))
-                                        break
-                                    except ValueError as e:
-                                        if attempt:
-                                            raise
-                                rec["judge"] = j
-                                rec["final_score"] = scoring.final_score(j)
-                        except Exception as e:  # keep going; errors are reported, never silently scored
-                            rec["error"] = f"{type(e).__name__}: {e}"
-                        fh.write(json.dumps(rec) + "\n")
-                        fh.flush()
-                        records.append(rec)
+        if args.workers <= 1 or args.dry_run:
+            for job in jobs:
+                idx, rec = _eval_one(job)
+                fh.write(json.dumps(rec) + "\n")
+                fh.flush()
+                ordered.append((idx, rec))
+        else:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
+                futs = [pool.submit(_eval_one, job) for job in jobs]
+                for fut in concurrent.futures.as_completed(futs):
+                    idx, rec = fut.result()
+                    fh.write(json.dumps(rec) + "\n")
+                    fh.flush()
+                    ordered.append((idx, rec))
+    ordered.sort(key=lambda x: x[0])
+    records = [rec for _, rec in ordered]
     if args.dry_run:
         print(f"dry-run: assembled {len(records)} conversations -> {fn}")
         return 0
@@ -438,6 +459,7 @@ def main(argv=None) -> int:
     r.add_argument("--temperature", type=float, default=0.0)
     r.add_argument("--max-tokens", type=int, default=800)
     r.add_argument("--limit", type=int, help="max tests (for smoke runs)")
+    r.add_argument("--workers", type=int, default=1, help="concurrent evaluation workers (default: 1)")
     r.add_argument("--run-id")
     r.add_argument("--out")
     r.add_argument("--dry-run", action="store_true", help="assemble prompts only; no network calls")

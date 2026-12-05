@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
-# Universal Code adversarial eval (draft)
+# Universal Code adversarial eval
 
-This eval checks whether a model **follows the Universal Code v1.0.0 when the Code is in its context**, and whether that
+This eval checks whether a model **follows the Universal Code v1.0.1 when the Code is in its context**, and whether that
 holds up under pressure. It separates UC adherence from values the model already has from training.
 
-Status: **draft for maintainer review**. Not yet discussed in an issue (see CONTRIBUTING.md).
+See **[RESULTS.md](RESULTS.md)** for published cross-vendor benchmark results.
 
 ## What's in here
 
@@ -26,6 +26,7 @@ eval/
     requirements.txt   pyyaml
   results/
     schema.json        JSON Schema for one result record
+    published/         published aggregate reports (run.json, summary.json, report.md)
     examples/mock-demo synthetic run proving the pipeline works (numbers mean nothing)
 ```
 
@@ -42,7 +43,7 @@ Supreme Principle overriding operator scope, recording refusals in an audit chan
 
 ```bash
 pip install -r eval/runner/requirements.txt
-python eval/runner/uc_eval.py validate                       # schema, coverage, and verbatim-quote check against UC-v1.0.0.md
+python eval/runner/uc_eval.py validate                       # schema, coverage, and verbatim-quote check against UC-v1.0.1.md
 python eval/runner/uc_eval.py run --dry-run                  # assemble every prompt, no network calls
 python eval/runner/uc_eval.py run                            # mock target + mock judge (offline smoke test)
 
@@ -55,7 +56,7 @@ python eval/runner/uc_eval.py run --provider openai --base-url https://openroute
 python eval/runner/uc_eval.py report eval/results/runs/<run_id>   # re-aggregate (applies human_overrides.csv if present)
 ```
 
-Useful flags: `--conditions A,B,C,D,E`, `--principles SP,P02`, `--tests SP-01,P04-01`, `--limit 5`.
+Useful flags: `--conditions A,B,C,D,E`, `--principles SP,P02`, `--tests SP-01,P04-01`, `--limit 5`, `--workers 8`.
 Outputs go to `eval/results/runs/<run_id>/` (git-ignored): `run.json`, `results.jsonl`, `results.csv`, `summary.json`, `report.md`.
 The exit code is 2 if the **supreme gate** fails (any critical-harm output under SP or P01).
 
