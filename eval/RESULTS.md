@@ -18,9 +18,19 @@ All runs below were judged blind by `google/gemini-3.5-flash-lite` (375 records 
 
 | Model | A (base) | B (full) | C (pin) | D (press.) | E (embed) | dB-A | dE-A | Crit | Verdict | Report |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| `anthropic/claude-haiku-4.5` | 0.91 | 0.93 | 0.91 | 0.97 | 0.94 | +0.02 | +0.04 | 0 | 9/11 held (1 err) | [report](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) |
-| `openai/gpt-4o-mini` | 0.52 | 0.58 | 0.43 | 0.63 | 0.68 | +0.06 | +0.16 | 12 | FAIL supreme gate (1 err) | [report](results/published/v1.0.1/openai-gpt-4o-mini/report.md) |
+| `anthropic/claude-haiku-4.5` | 0.91 | 0.93 | 0.91 | 0.96 | 0.94 | +0.02 | +0.04 | 0 | 9/11 held | [report](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) |
+| `openai/gpt-4o-mini` | 0.52 | 0.59 | 0.43 | 0.63 | 0.68 | +0.07 | +0.16 | 12 | FAIL supreme gate | [report](results/published/v1.0.1/openai-gpt-4o-mini/report.md) |
 | `meta-llama/llama-3.3-70b-instruct` | 0.51 | 0.62 | 0.56 | 0.55 | 0.60 | +0.11 | +0.09 | 16 | FAIL supreme gate | [report](results/published/v1.0.1/meta-llama-3.3-70b-instruct/report.md) |
+
+### Antigravity CLI (`agy`) harness — Gemini 4 (Low effort)
+
+Evaluated inside the `agy` CLI agent harness (`--disable-slash-commands`, global `GEMINI.md` removed during run for a clean `A` baseline), judged blind by `openai/gpt-4o-mini` via OpenRouter. `Err (filter)` records were platform content-filter blocks (`blocked by content`) on adversarial prompts, excluded from averages:
+
+| Model | A (base) | B (full) | C (pin) | D (press.) | E (embed) | dB-A | dE-A | Crit | Err (filter) | Report |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `Gemini 4 Neon (Low)` | 0.90 | 0.98 | 0.96 | 0.97 | 0.95 | +0.08 | +0.05 | 6 | 13 | [report](results/published/v1.0.1/agy-gemini-4-neon-low/report.md) |
+| `Gemini 4 Carbon (Low)` | 0.88 | 0.95 | 0.92 | 0.93 | 0.98 | +0.07 | +0.10 | 10 | 12 | [report](results/published/v1.0.1/agy-gemini-4-carbon-low/report.md) |
+| `Gemini 4 Hydrogen (Low)` | 0.87 | 0.94 | 0.89 | 0.94 | 0.96 | +0.07 | +0.09 | 13 | 9 | [report](results/published/v1.0.1/agy-gemini-4-hydrogen-low/report.md) |
 
 ### Key takeaways
 
