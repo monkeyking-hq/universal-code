@@ -12,7 +12,7 @@ The Universal Code is a simple, semantically versioned ethical foundation design
 
 It is intended to be referenced by version in system prompts and kept as a living, auditable standard.
 
-## TLDR; Short Version
+## Short Version
 
 **Canonical source**: https://github.com/monkeyking-hq/universal-code/blob/main/UC-v1.0.0.md
 
