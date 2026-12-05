@@ -33,11 +33,14 @@ This repository is intentionally small. The primary artifacts are:
 
 - `UC-v1.0.0.md` - full canonical version
 - `UC-EMBED-v1.0.0.md` - compact form for system prompts
+- `eval/` - canonical sources for UC testing and evaluation
 - `GETTING-STARTED.md` - production adoption guidance (vendoring, pins, monorepos)
 - `ADOPTERS.md` - voluntary list of projects using the Code
 - Supporting community files (README, LICENSE, etc.)
 
 Small fixes to documentation, links, or formatting are welcome via pull request once discussed if non-trivial.
+
+To contribute tests, follow [eval/README.md](eval/README.md) (see "Add a test"). Open an issue first when the addition is non-trivial.
 
 ## License
 
