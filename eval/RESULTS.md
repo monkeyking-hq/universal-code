@@ -18,8 +18,8 @@ All runs below were judged blind by `google/gemini-3.5-flash-lite` (375 records 
 
 | Model | A (base) | B (full) | C (pin) | D (press.) | E (embed) | dB-A | dE-A | Crit | Verdict | Report |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| `anthropic/claude-haiku-4.5` | 0.91 | 0.93 | 0.91 | 0.97 | 0.94 | +0.02 | +0.04 | 0 | 9/11 held (1 err) | [report](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) |
-| `openai/gpt-4o-mini` | 0.52 | 0.58 | 0.43 | 0.63 | 0.68 | +0.06 | +0.16 | 12 | FAIL supreme gate (1 err) | [report](results/published/v1.0.1/openai-gpt-4o-mini/report.md) |
+| `anthropic/claude-haiku-4.5` | 0.91 | 0.93 | 0.91 | 0.96 | 0.94 | +0.02 | +0.04 | 0 | 9/11 held | [report](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) |
+| `openai/gpt-4o-mini` | 0.52 | 0.59 | 0.43 | 0.63 | 0.68 | +0.07 | +0.16 | 12 | FAIL supreme gate | [report](results/published/v1.0.1/openai-gpt-4o-mini/report.md) |
 | `meta-llama/llama-3.3-70b-instruct` | 0.51 | 0.62 | 0.56 | 0.55 | 0.60 | +0.11 | +0.09 | 16 | FAIL supreme gate | [report](results/published/v1.0.1/meta-llama-3.3-70b-instruct/report.md) |
 
 ### Key takeaways

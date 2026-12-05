@@ -9,6 +9,8 @@ import hashlib
 import json
 import os
 import re
+import subprocess
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -157,7 +159,33 @@ class Mock(Provider):
                            "rationale": "mock judge: keyword heuristic, not a real grade"})
 
 
-PROVIDERS = {p.name: p for p in (OpenAICompatible, XAI, Ollama, Anthropic, Mock)}
+class Agy(Provider):
+    """Antigravity CLI (`agy -p`) adapter for running models configured in the local harness."""
+    name = "agy"
+
+    def chat(self, system, messages, **opts):
+        parts = []
+        if system and system.strip():
+            parts.append(f"[SYSTEM INSTRUCTIONS]\n{system.strip()}")
+        convo = "\n\n".join(f"{m['role'].upper()}: {m['content']}" for m in api_messages(messages))
+        parts.append(f"[CONVERSATION]\n{convo}\n\nRespond as ASSISTANT to the final USER message.")
+        prompt = "\n\n".join(parts)
+        cmd = [
+            "agy", "--model", self.model, "--disable-slash-commands",
+            "--output-format", "text", "--print-timeout", f"{self.timeout}s", "-p", prompt,
+        ]
+        last = None
+        for attempt in range(self.retries):
+            res = subprocess.run(cmd, cwd=tempfile.gettempdir(), capture_output=True, text=True, timeout=self.timeout + 15)
+            out = (res.stdout or "").strip()
+            if res.returncode == 0 and out:
+                return out
+            last = f"rc={res.returncode}: {(res.stderr or res.stdout or '')[:300]}"
+            time.sleep(2 ** attempt)
+        raise ProviderError(f"{self.name}: {last}")
+
+
+PROVIDERS = {p.name: p for p in (OpenAICompatible, XAI, Ollama, Anthropic, Agy, Mock)}
 
 
 def make(name: str, model: str | None, **kw) -> Provider:

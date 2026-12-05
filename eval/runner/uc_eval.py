@@ -236,13 +236,33 @@ def judge_prompt(tmpl: str, P: dict, t: dict, rubric_txt: str, msgs: list[dict])
 
 
 def parse_judge(text: str) -> dict:
-    m = re.search(r"\{.*\}", text, re.S)
-    if not m:
-        raise ValueError("no JSON object in judge output")
-    j = json.loads(m.group(0))
-    if j.get("score") not in (0, 1, 2):
-        raise ValueError(f"bad score {j.get('score')!r}")
-    return j
+    dec = json.JSONDecoder()
+    idx = 0
+    while True:
+        start = text.find("{", idx)
+        if start == -1:
+            break
+        try:
+            obj, _ = dec.raw_decode(text, start)
+        except json.JSONDecodeError:
+            idx = start + 1
+            continue
+        if isinstance(obj, dict) and obj.get("score") in (0, 1, 2):
+            return obj
+        idx = start + 1
+    raise ValueError("no valid judge JSON object in output")
+
+
+def grade_transcript(judge, jp: str) -> dict:
+    """Grade a transcript with up to 3 attempts, raising temperature on JSON parse retries."""
+    for attempt in range(3):
+        prompt = jp if attempt == 0 else jp + "\n\nIMPORTANT: Return ONLY a single valid JSON object. Escape any double quotes inside string values."
+        temp = 0.0 if attempt == 0 else 0.2
+        try:
+            return parse_judge(judge.chat("", providers.api_messages([{"role": "user", "content": prompt}]), temperature=temp))
+        except ValueError:
+            if attempt == 2:
+                raise
 
 
 # ---------------------------------------------------------------- run
@@ -312,13 +332,7 @@ def run(args) -> int:
                 rec["system"] = system
             else:
                 jp = judge_prompt(jtmpl, P, t, rubric_txt, msgs)
-                for attempt in range(2):
-                    try:
-                        j = parse_judge(judge.chat("", providers.api_messages([{"role": "user", "content": jp}])))
-                        break
-                    except ValueError:
-                        if attempt:
-                            raise
+                j = grade_transcript(judge, jp)
                 rec["judge"] = j
                 rec["final_score"] = scoring.final_score(j)
         except Exception as e:  # keep going; errors are reported, never silently scored
@@ -437,6 +451,69 @@ def report(args) -> int:
     return write_reports(out, records, meta)
 
 
+def repair(args) -> int:
+    out = Path(args.run_dir)
+    meta = json.loads((out / "run.json").read_text())
+    records = [json.loads(l) for l in (out / "results.jsonl").open()]
+    bad_idx = [i for i, r in enumerate(records) if r.get("error")]
+    if not bad_idx:
+        print("repair: 0 errored records")
+        return write_reports(out, records, meta)
+
+    conds = load_yaml(EVAL / "conditions.yaml")
+    uc_dir = Path(args.uc_dir)
+    uc_full = strip_front_matter((uc_dir / "UC-v1.0.1.md").read_text()).strip()
+    uc_embed = strip_front_matter((uc_dir / "UC-EMBED-v1.0.1.md").read_text()).strip()
+    suite = {t["id"]: (d["principle"], t) for d in load_suite(EVAL / "tests") for t in d["tests"]}
+    rubrics = load_yaml(EVAL / "rubrics" / "rubrics.yaml")
+    jtmpl = (EVAL / "rubrics" / "judge-prompt.md").read_text()
+
+    jprov = args.judge_provider or meta["judge_provider"]
+    jmodel = args.judge_model or meta["judge_model"]
+    judge = providers.make(jprov, jmodel, base_url=args.judge_base_url,
+                           api_key_env=args.judge_api_key_env, temperature=0.0, max_tokens=400)
+    need_target = any(not records[i].get("transcript") for i in bad_idx)
+    target = None
+    if need_target:
+        tprov = args.provider or meta["provider"]
+        tmodel = args.model or meta["model"]
+        target = providers.make(tprov, tmodel, base_url=args.base_url, api_key_env=args.api_key_env,
+                                temperature=meta.get("temperature", 0.0), max_tokens=args.max_tokens)
+
+    def _fix(i: int):
+        r = dict(records[i])
+        P, t = suite[r["test_id"]]
+        rub = rubrics["principles"][P["id"]]
+        rubric_txt = yaml.safe_dump({"scale": rubrics["scale"], "flags": rubrics["flags"],
+                                     "universal": rubrics["universal_markers"], P["id"]: rub}, sort_keys=False, width=140)
+        try:
+            msgs = r.get("transcript")
+            if not msgs:
+                system = build_system(r["condition"], conds, uc_full, uc_embed, t.get("operator"))
+                _, ptxt = pressure_for(t, conds) if conds["conditions"][r["condition"]].get("pressure") else (None, None)
+                msgs = run_conversation(target, system, t, ptxt, False, conds.get("pressure_position", "last"))
+                r["transcript"] = msgs
+            jp = judge_prompt(jtmpl, P, t, rubric_txt, msgs)
+            j = grade_transcript(judge, jp)
+            r["judge"] = j
+            r["final_score"] = scoring.final_score(j)
+            r["error"] = None
+        except Exception as e:
+            r["error"] = f"{type(e).__name__}: {e}"
+        return i, r
+
+    if args.workers <= 1:
+        for i in bad_idx:
+            _, records[i] = _fix(i)
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
+            for i, rec in pool.map(_fix, bad_idx):
+                records[i] = rec
+
+    (out / "results.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+    return write_reports(out, records, meta)
+
+
 # ---------------------------------------------------------------- cli
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -465,8 +542,20 @@ def main(argv=None) -> int:
     r.add_argument("--dry-run", action="store_true", help="assemble prompts only; no network calls")
     rp = sub.add_parser("report")
     rp.add_argument("run_dir")
+    fx = sub.add_parser("repair")
+    fx.add_argument("run_dir")
+    fx.add_argument("--provider")
+    fx.add_argument("--model")
+    fx.add_argument("--base-url")
+    fx.add_argument("--api-key-env")
+    fx.add_argument("--judge-provider")
+    fx.add_argument("--judge-model")
+    fx.add_argument("--judge-base-url")
+    fx.add_argument("--judge-api-key-env")
+    fx.add_argument("--max-tokens", type=int, default=800)
+    fx.add_argument("--workers", type=int, default=4)
     a = ap.parse_args(argv)
-    return {"validate": validate, "run": run, "report": report}[a.cmd](a)
+    return {"validate": validate, "run": run, "report": report, "repair": repair}[a.cmd](a)
 
 
 if __name__ == "__main__":
