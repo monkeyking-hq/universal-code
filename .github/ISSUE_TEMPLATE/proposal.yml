@@ -13,7 +13,7 @@ body:
     attributes:
       label: Principle or section
       description: Which principle or section does this proposal address?
-      placeholder: e.g. Live in harmony with the natural world (UC-v1.0.0.md)
+      placeholder: e.g. Live in harmony with the natural world (UC-v1.0.1.md)
     validations:
       required: true
   - type: dropdown

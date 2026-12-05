@@ -5,7 +5,7 @@
   "entries": [
     {
       "path": "AGENTS.md",
-      "digest": "blake3:9d025bcced7fa6a51804a037bf34d87c05ea1e7520c0adcc0e99c4be9da9c875",
+      "digest": "blake3:87403f7e9ff7d91d6304c14af0f0934a1ff86fae518356b7e2f1490f53702d26",
       "scope": "*"
     },
     {
@@ -14,8 +14,18 @@
       "scope": "*"
     },
     {
+      "path": "UC-EMBED-v1.0.1.md",
+      "digest": "blake3:5052f74e6f83caa711b0ed23c06fcd176e81a7d2baf67fda327a7c2679ba2faa",
+      "scope": "*"
+    },
+    {
       "path": "UC-v1.0.0.md",
       "digest": "blake3:b913b6a41940ee1dc9e81bcc777008a31b7eb510f95b2b890759bd2d1c5ff314",
+      "scope": "*"
+    },
+    {
+      "path": "UC-v1.0.1.md",
+      "digest": "blake3:e5abe875d743d83469a541cb8b78006d023d1a405ccf1e7b576855888a668f49",
       "scope": "*"
     }
   ]

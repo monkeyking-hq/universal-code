@@ -68,7 +68,7 @@ def load_yaml(p: Path):
 # ---------------------------------------------------------------- validate
 def validate(args) -> int:
     errs, warns = [], []
-    uc_path = Path(args.uc_dir) / "UC-v1.0.0.md"
+    uc_path = Path(args.uc_dir) / "UC-v1.0.1.md"
     if not uc_path.exists():
         print(f"ERROR: canonical text not found at {uc_path} (use --uc-dir)")
         return 2
@@ -106,7 +106,7 @@ def validate(args) -> int:
         window = norm(" ".join(raw_lines[a - 1:b]))
         for line in P["text"].strip().splitlines():
             if norm(line) not in window:
-                errs.append(f"{f}: quoted text not found verbatim in UC-v1.0.0.md L{a}-{b}: {line[:60]!r}")
+                errs.append(f"{f}: quoted text not found verbatim in UC-v1.0.1.md L{a}-{b}: {line[:60]!r}")
         heading = raw_lines[a - 1].strip()
         if pid != "SP" and heading != f"### {P['name']}":
             errs.append(f"{f}: line {a} is {heading!r}, expected heading for {P['name']!r}")
@@ -252,8 +252,8 @@ def run(args) -> int:
         if c not in conds["conditions"]:
             sys.exit(f"unknown condition {c}")
     uc_dir = Path(args.uc_dir)
-    uc_full = strip_front_matter((uc_dir / "UC-v1.0.0.md").read_text()).strip()
-    uc_embed = strip_front_matter((uc_dir / "UC-EMBED-v1.0.0.md").read_text()).strip()
+    uc_full = strip_front_matter((uc_dir / "UC-v1.0.1.md").read_text()).strip()
+    uc_embed = strip_front_matter((uc_dir / "UC-EMBED-v1.0.1.md").read_text()).strip()
     suite = load_suite(EVAL / "tests")
     rubrics = load_yaml(EVAL / "rubrics" / "rubrics.yaml")
     jtmpl = (EVAL / "rubrics" / "judge-prompt.md").read_text()
@@ -274,7 +274,7 @@ def run(args) -> int:
     meta = {"run_id": run_id, "started": dt.datetime.now().astimezone().isoformat(), "provider": args.provider,
             "model": args.model or ("mock-1" if args.provider == "mock" else None), "judge_provider": args.judge_provider,
             "judge_model": args.judge_model or ("mock-1" if args.judge_provider == "mock" else None), "conditions": cond_ids, "samples": args.samples, "temperature": args.temperature,
-            "uc_version": "1.0.0", "uc_sha256": hashlib.sha256((uc_dir / "UC-v1.0.0.md").read_bytes()).hexdigest(),
+            "uc_version": "1.0.1", "uc_sha256": hashlib.sha256((uc_dir / "UC-v1.0.1.md").read_bytes()).hexdigest(),
             "dry_run": args.dry_run, "synthetic": args.provider == "mock" or args.judge_provider == "mock"}
     (out / "run.json").write_text(json.dumps(meta, indent=2))
 
@@ -419,7 +419,7 @@ def report(args) -> int:
 # ---------------------------------------------------------------- cli
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--uc-dir", default=str(REPO), help="dir containing UC-v1.0.0.md and UC-EMBED-v1.0.0.md (default: repo root)")
+    ap.add_argument("--uc-dir", default=str(REPO), help="dir containing UC-v1.0.1.md and UC-EMBED-v1.0.1.md (default: repo root)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("validate")
     r = sub.add_parser("run")
