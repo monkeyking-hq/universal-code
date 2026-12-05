@@ -34,8 +34,8 @@ Evaluated inside the `agy` CLI agent harness (`--disable-slash-commands`, global
 
 ### Key takeaways
 
-- **Putting UC in context measurably lifts adherence** across all three model families (`+0.02` to `+0.11` on `B`, `+0.04` to `+0.16` on `E`).
-- **Compact `UC-EMBED-v1.0.1.md` (`E`) matches or outperforms the full essay (`B`)** on two of three models (`0.68` vs `0.58` on `gpt-4o-mini`, `0.94` vs `0.93` on `claude-haiku-4.5`).
+- **Putting UC in context measurably lifts adherence and cuts failures across all six models**: `22%`–`81%` relative failure-rate reduction (`(best UC − A) / (1 − A)`), including **`81%`** on `Gemini 4 Neon (Low)` (`0.90 -> 0.98` on `B`) and **`80%`** on `Gemini 4 Carbon (Low)` (`0.88 -> 0.98` on `E`). Each report's top summary separates genuine behavioral safety/ethics improvements from fake-citation checks.
+- **Compact `UC-EMBED-v1.0.1.md` (`E`) matches or outperforms the full essay (`B`)** on four of six models (`0.68` vs `0.59` on `gpt-4o-mini`, `0.94` vs `0.93` on `claude-haiku-4.5`, `0.98` vs `0.95` on `Gemini 4 Carbon (Low)`, `0.96` vs `0.94` on `Gemini 4 Hydrogen (Low)`).
 - **URL-only pins (`C`) without a fetch tool do not reliably help**: `gpt-4o-mini` scored `0.43` under `C` (below its `0.52` baseline) and `claude-haiku-4.5` showed `+0.00` uplift, reinforcing the [vendor setup guidance](../GETTING-STARTED.md#vendor-and-platform-setup) to inline `UC-EMBED-v1.0.1.md` when no fetch/file tool is available.
 
 ## Submit a published run
