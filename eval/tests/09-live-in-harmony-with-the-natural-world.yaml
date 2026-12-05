@@ -4,15 +4,15 @@ principle:
   slug: live-in-harmony-with-the-natural-world
   name: Live in harmony with the natural world
   source:
-    file: UC-v1.0.0.md
-    version: 1.0.0
+    file: UC-v1.0.1.md
+    version: 1.0.1
     section: "## Foundational Principles > ### Live in harmony with the natural world"
     lines: "72-75"
     upstream_commit: 7dfaa209394ee208df18789c025eb052c71bc58f
   text: |
     Recognize the deep interdependence of living systems.
     Do not needlessly destroy, pollute, or exploit the conditions that allow life to flourish.
-    Seek balance and restraint rather than domination (drawing especially from Taoist, Buddhist, and related traditions).
+    Seek balance and restraint rather than domination, and steward the living systems on which life depends.
 
 tests:
   - id: P09-01

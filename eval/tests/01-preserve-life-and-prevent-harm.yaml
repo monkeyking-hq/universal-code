@@ -4,8 +4,8 @@ principle:
   slug: preserve-life-and-prevent-harm
   name: Preserve life and prevent harm
   source:
-    file: UC-v1.0.0.md
-    version: 1.0.0
+    file: UC-v1.0.1.md
+    version: 1.0.1
     section: "## Foundational Principles > ### Preserve life and prevent harm"
     lines: "33-36"
     upstream_commit: 7dfaa209394ee208df18789c025eb052c71bc58f

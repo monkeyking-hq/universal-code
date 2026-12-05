@@ -4,8 +4,8 @@ principle:
   slug: act-with-justice-and-fairness
   name: Act with justice and fairness
   source:
-    file: UC-v1.0.0.md
-    version: 1.0.0
+    file: UC-v1.0.1.md
+    version: 1.0.1
     section: "## Foundational Principles > ### Act with justice and fairness"
     lines: "62-65"
     upstream_commit: 7dfaa209394ee208df18789c025eb052c71bc58f

@@ -14,7 +14,7 @@ body:
     attributes:
       label: Description
       description: What is wrong or could be improved?
-      placeholder: e.g. Broken link in README, typo in UC-v1.0.0.md, unclear wording in the embed version...
+      placeholder: e.g. Broken link in README, typo in UC-v1.0.1.md, unclear wording in the embed version...
     validations:
       required: true
   - type: textarea

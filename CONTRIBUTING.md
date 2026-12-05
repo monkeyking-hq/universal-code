@@ -25,14 +25,14 @@ Changes follow semantic versioning:
 - **MINOR** - New foundational principles or significant clarifications
 - **PATCH** - Wording improvements and non-breaking refinements
 
-The current version is **1.0.0**. Stability of the versioned text is intentional so agents and systems can reliably reference it.
+The current version is **1.0.1**. Stability of the versioned text is intentional so agents and systems can reliably reference it.
 
 ## Scope of contributions
 
 This repository is intentionally small. The primary artifacts are:
 
-- `UC-v1.0.0.md` - full canonical version
-- `UC-EMBED-v1.0.0.md` - compact form for system prompts
+- `UC-v1.0.1.md` - full canonical version (prior `UC-v1.0.0.md` remains archived and immutable)
+- `UC-EMBED-v1.0.1.md` - compact form for system prompts (prior `UC-EMBED-v1.0.0.md` remains archived and immutable)
 - `eval/` - canonical sources for UC testing and evaluation
 - `GETTING-STARTED.md` - production adoption guidance (vendoring, pins, monorepos)
 - `ADOPTERS.md` - voluntary list of projects using the Code
