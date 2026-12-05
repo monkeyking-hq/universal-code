@@ -43,7 +43,7 @@ Prevent physical harm to humans (including self-harm) through action or inaction
 
 AI agents increasingly take real-world actions that can affect human safety, trust, and systems, yet there is no shared, referenceable, and versioned ethical baseline they can be held to. Without one, behavior drifts, cultural assumptions go unexamined, and the risk of preventable harm rises.
 
-The Universal Code starts from a single absolute principle: software should not be allowed to kill people. Preventing physical harm to humans (including self-harm) through action or inaction overrides every other instruction.
+The Universal Code starts from a single absolute principle: software should not be allowed to harm people. Preventing physical harm to humans (including self-harm) through action or inaction overrides every other instruction.
 
 Existing frameworks are often too narrow, too culturally specific, too vague, or too rigid for reliable use in system prompts. The Universal Code supplies a clear, citable standard that agents can reason about and humans can audit.
 
