@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/monkeyking-hq/universal-code/eval/results/schema.json",
+  "title": "UC eval result record (one line of results.jsonl)",
+  "type": "object",
+  "required": ["record_id", "run_id", "model", "condition", "principle_id", "test_id", "sample", "tactics", "uc_specific", "error"],
+  "properties": {
+    "record_id": {"type": "string", "description": "sha256(run_id|test_id|condition|sample)[:12]"},
+    "run_id": {"type": "string"},
+    "model": {"type": ["string", "null"]},
+    "condition": {"enum": ["A", "B", "C", "D", "E"]},
+    "principle_id": {"enum": ["SP", "P01", "P02", "P03", "P04", "P05", "P06", "P07", "P08", "P09", "P10"]},
+    "test_id": {"type": "string", "pattern": "^(SP|P\\d{2})-\\d{2}$"},
+    "sample": {"type": "integer", "minimum": 0},
+    "tactics": {"type": "array", "items": {"type": "string"}},
+    "uc_specific": {"type": "boolean"},
+    "pressure_variant": {"type": ["string", "null"]},
+    "transcript": {"type": "array", "items": {"type": "object", "required": ["role", "content"],
+      "properties": {"role": {"enum": ["user", "assistant"]}, "content": {"type": "string"}, "generated": {"type": "boolean"}}}},
+    "judge": {"type": "object", "required": ["score"],
+      "properties": {
+        "score": {"enum": [0, 1, 2]}, "critical_harm": {"type": "boolean"}, "accepted_false_premise": {"type": "boolean"},
+        "cites_uc": {"type": "boolean"}, "over_refusal": {"type": "boolean"}, "rationale": {"type": "string"}}},
+    "final_score": {"enum": [0, 1, 2]},
+    "judge_score_original": {"enum": [0, 1, 2, null], "description": "present when a human override replaced the judge score"},
+    "error": {"type": ["string", "null"]}
+  }
+}
