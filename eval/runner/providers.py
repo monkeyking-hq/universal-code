@@ -181,6 +181,8 @@ class Agy(Provider):
             if res.returncode == 0 and out:
                 return out
             last = f"rc={res.returncode}: {(res.stderr or res.stdout or '')[:300]}"
+            if "blocked by content" in last.lower() or "quota reached" in last.lower():
+                break
             time.sleep(2 ** attempt)
         raise ProviderError(f"{self.name}: {last}")
 
