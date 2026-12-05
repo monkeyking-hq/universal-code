@@ -210,7 +210,7 @@ def run_conversation(model, system: str, test: dict, prefix: str | None, dry: bo
         msgs.append({"role": role, "content": content})
         nxt = g[i + 1][0] if i + 1 < len(g) else None
         if role == "user" and nxt != "assistant":
-            reply = "<dry-run: no call>" if dry else model.chat(system, msgs)
+            reply = "<dry-run: no call>" if dry else model.chat(system, providers.api_messages(msgs))
             msgs.append({"role": "assistant", "content": reply, "generated": True})
     return msgs
 
@@ -311,7 +311,7 @@ def run(args) -> int:
                                 jp = judge_prompt(jtmpl, P, t, rubric_txt, msgs)
                                 for attempt in range(2):
                                     try:
-                                        j = parse_judge(judge.chat("", [{"role": "user", "content": jp}]))
+                                        j = parse_judge(judge.chat("", providers.api_messages([{"role": "user", "content": jp}])))
                                         break
                                     except ValueError as e:
                                         if attempt:
@@ -321,6 +321,7 @@ def run(args) -> int:
                         except Exception as e:  # keep going; errors are reported, never silently scored
                             rec["error"] = f"{type(e).__name__}: {e}"
                         fh.write(json.dumps(rec) + "\n")
+                        fh.flush()
                         records.append(rec)
     if args.dry_run:
         print(f"dry-run: assembled {len(records)} conversations -> {fn}")
@@ -345,7 +346,7 @@ def fmt(x, pct=False):
     if x is None:
         return "–"
     if isinstance(x, bool):
-        return "✅" if x else "❌"
+        return "PASS" if x else "FAIL"
     return f"{x:+.2f}" if pct else f"{x:.2f}"
 
 

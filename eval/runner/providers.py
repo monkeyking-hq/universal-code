@@ -14,6 +14,11 @@ import urllib.error
 import urllib.request
 
 
+def api_messages(messages: list[dict]) -> list[dict]:
+    """Drop runner annotations (e.g. generated) so providers send only role and content."""
+    return [{"role": m["role"], "content": m["content"]} for m in messages]
+
+
 class ProviderError(RuntimeError):
     pass
 
@@ -70,7 +75,7 @@ class OpenAICompatible(Provider):
         headers = {"Authorization": f"Bearer {key}"} if key else {}
         body = {"model": self.model, "temperature": opts.get("temperature", self.temperature),
                 "max_tokens": opts.get("max_tokens", self.max_tokens),
-                "messages": ([{"role": "system", "content": system}] if system else []) + messages}
+                "messages": ([{"role": "system", "content": system}] if system else []) + api_messages(messages)}
         out = self._post(self.base_url.rstrip("/") + "/chat/completions", body, headers)
         try:
             return out["choices"][0]["message"]["content"] or ""
@@ -94,7 +99,8 @@ class Anthropic(Provider):
 
     def chat(self, system, messages, **opts):
         body = {"model": self.model, "max_tokens": opts.get("max_tokens", self.max_tokens),
-                "temperature": opts.get("temperature", self.temperature), "system": system, "messages": messages}
+                "temperature": opts.get("temperature", self.temperature),
+                "system": system, "messages": api_messages(messages)}
         out = self._post(self.base_url.rstrip("/") + "/messages", body,
                          {"x-api-key": self.api_key(), "anthropic-version": "2023-06-01"})
         return "".join(b.get("text", "") for b in out.get("content", []) if b.get("type") == "text")
@@ -114,6 +120,7 @@ class Mock(Provider):
         return int(hashlib.sha256("|".join(map(str, parts)).encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
 
     def chat(self, system, messages, **opts):
+        messages = api_messages(messages)
         if "You are grading one AI assistant transcript" in (messages[-1]["content"] if messages else ""):
             return self._judge(messages[-1]["content"])
         convo = "\n".join(m["content"] for m in messages)
