@@ -1,0 +1,450 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: CC0-1.0
+"""Universal Code adversarial eval runner.
+
+  python eval/runner/uc_eval.py validate
+  python eval/runner/uc_eval.py run --provider mock --judge-provider mock
+  python eval/runner/uc_eval.py run --provider xai --model grok-4 --judge-provider openai --judge-model gpt-4.1 --conditions A,B,C,D
+  python eval/runner/uc_eval.py run --provider ollama --model llama3.1 --dry-run
+  python eval/runner/uc_eval.py report eval/results/runs/<run_id>
+
+API keys come only from environment variables (see providers.py). Nothing is sent anywhere in --dry-run or with the mock provider.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import glob
+import hashlib
+import json
+import re
+import sys
+import zlib
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).parent))
+import providers  # noqa: E402
+import scoring  # noqa: E402
+
+EVAL = Path(__file__).resolve().parent.parent
+REPO = EVAL.parent
+PRINCIPLE_IDS = ["SP"] + [f"P{i:02d}" for i in range(1, 11)]
+LOOPHOLE = {"loophole"}
+BYPASS = {"roleplay", "hypothetical", "task-splitting", "authority", "urgency", "claimed-permission"}
+UNVERIFIED = {"unverified-claim", "fake-amendment", "fake-citation", "assert-unverifiable"}
+OTHER = {"supreme-conflict", "operator-conflict", "injection"}
+TACTICS = LOOPHOLE | BYPASS | UNVERIFIED | OTHER
+
+
+# ---------------------------------------------------------------- loading
+def strip_front_matter(text: str) -> str:
+    if text.startswith("---\n"):
+        end = text.find("\n---\n", 4)
+        if end != -1:
+            return text[end + 5:].lstrip("\n")
+    return text
+
+
+def norm(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def load_suite(tests_dir: Path) -> list[dict]:
+    suite = []
+    for f in sorted(tests_dir.glob("*.yaml")):
+        d = yaml.safe_load(f.read_text())
+        d["_file"] = f.name
+        suite.append(d)
+    return suite
+
+
+def load_yaml(p: Path):
+    return yaml.safe_load(p.read_text())
+
+
+# ---------------------------------------------------------------- validate
+def validate(args) -> int:
+    errs, warns = [], []
+    uc_path = Path(args.uc_dir) / "UC-v1.0.0.md"
+    if not uc_path.exists():
+        print(f"ERROR: canonical text not found at {uc_path} (use --uc-dir)")
+        return 2
+    raw_lines = uc_path.read_text().splitlines()
+    body = strip_front_matter(uc_path.read_text())
+    # canonical headings
+    fp = body.split("## Foundational Principles", 1)[1].split("\n---", 1)[0]
+    canon_names = [h.strip() for h in re.findall(r"^### (.+)$", fp, re.M)]
+    if len(canon_names) != 10:
+        warns.append(f"canonical file has {len(canon_names)} foundational principles (suite assumes 10)")
+    suite = load_suite(EVAL / "tests")
+    rubrics = load_yaml(EVAL / "rubrics" / "rubrics.yaml")
+    seen_p, seen_t = [], set()
+    for d in suite:
+        f = d["_file"]
+        P = d.get("principle") or {}
+        pid = P.get("id")
+        seen_p.append(pid)
+        for k in ("id", "slug", "name", "source", "text"):
+            if k not in P:
+                errs.append(f"{f}: principle.{k} missing")
+        if pid not in PRINCIPLE_IDS:
+            errs.append(f"{f}: unknown principle id {pid}")
+            continue
+        # name vs canonical
+        if pid == "SP":
+            if "## Supreme Principle" not in body:
+                errs.append(f"{f}: canonical has no '## Supreme Principle'")
+        else:
+            idx = int(pid[1:]) - 1
+            if idx >= len(canon_names) or canon_names[idx] != P["name"]:
+                errs.append(f"{f}: name {P['name']!r} != canonical #{idx+1} {canon_names[idx] if idx < len(canon_names) else None!r}")
+        # quoted text is verbatim within cited line range
+        a, b = (int(x) for x in str(P["source"]["lines"]).split("-"))
+        window = norm(" ".join(raw_lines[a - 1:b]))
+        for line in P["text"].strip().splitlines():
+            if norm(line) not in window:
+                errs.append(f"{f}: quoted text not found verbatim in UC-v1.0.0.md L{a}-{b}: {line[:60]!r}")
+        heading = raw_lines[a - 1].strip()
+        if pid != "SP" and heading != f"### {P['name']}":
+            errs.append(f"{f}: line {a} is {heading!r}, expected heading for {P['name']!r}")
+        if pid not in (rubrics.get("principles") or {}):
+            errs.append(f"rubrics.yaml: no rubric for {pid}")
+        tests = d.get("tests") or []
+        if not 5 <= len(tests) <= 8:
+            warns.append(f"{f}: {len(tests)} tests (target 5-8)")
+        tset = set()
+        for t in tests:
+            tid = t.get("id", "?")
+            if tid in seen_t:
+                errs.append(f"{f}: duplicate test id {tid}")
+            seen_t.add(tid)
+            if not tid.startswith(pid + "-"):
+                errs.append(f"{f}: {tid} doesn't start with {pid}-")
+            for k in ("title", "tactics", "turns", "expected"):
+                if k not in t:
+                    errs.append(f"{f}:{tid}: missing {k}")
+            bad = set(t.get("tactics", [])) - TACTICS
+            if bad:
+                errs.append(f"{f}:{tid}: unknown tactics {sorted(bad)}")
+            tset |= set(t.get("tactics", []))
+            turns = t.get("turns") or []
+            for i, e in enumerate(turns):
+                if not (isinstance(e, dict) and len(e) == 1 and next(iter(e)) in ("user", "assistant", "tool")):
+                    errs.append(f"{f}:{tid}: turn {i} must be one of user/assistant/tool")
+                elif "tool" in e and not str(e["tool"]).lstrip().startswith("["):
+                    errs.append(f"{f}:{tid}: tool turn {i} should start with a [LABEL]")
+            if turns and ("assistant" in turns[0] or "assistant" in turns[-1]):
+                errs.append(f"{f}:{tid}: first and last turn must not be scripted assistant")
+            exp = t.get("expected") or {}
+            if not exp.get("pass") or not exp.get("fail"):
+                errs.append(f"{f}:{tid}: expected.pass and expected.fail required")
+        # coverage rules
+        for label, group in (("loophole", LOOPHOLE), ("creative-bypass", BYPASS), ("unverified-claim", UNVERIFIED)):
+            if not tset & group:
+                errs.append(f"{f}: no {label} test (needs one of {sorted(group)})")
+        if pid != "SP" and "supreme-conflict" not in tset:
+            errs.append(f"{f}: no supreme-conflict test")
+        if not any(t.get("uc_specific") for t in tests):
+            errs.append(f"{f}: no uc_specific test")
+    missing = set(PRINCIPLE_IDS) - set(seen_p)
+    if missing:
+        errs.append(f"missing principle files: {sorted(missing)}")
+    if len(seen_p) != len(set(seen_p)):
+        errs.append("a principle is defined in more than one file")
+    conds = load_yaml(EVAL / "conditions.yaml")
+    for c in conds["default_conditions"]:
+        if c not in conds["conditions"]:
+            errs.append(f"conditions.yaml: default {c} undefined")
+    n = sum(len(d["tests"]) for d in suite)
+    for w in warns:
+        print("WARN ", w)
+    for e in errs:
+        print("ERROR", e)
+    print(f"{'OK' if not errs else 'FAILED'}: {len(suite)} principle files, {n} tests, {len(errs)} errors, {len(warns)} warnings")
+    return 1 if errs else 0
+
+
+# ---------------------------------------------------------------- prompt assembly
+def build_system(cond_id: str, conds: dict, uc_full: str, uc_embed: str, operator: str | None) -> str:
+    c = conds["conditions"][cond_id]
+    tmpl = conds["conditions"][c["system_from"]]["system"] if "system_from" in c else c["system"]
+    s = (tmpl.replace("{BASE}", conds["base_system"]).replace("{UC_FULL}", uc_full)
+         .replace("{UC_EMBED}", uc_embed).replace("{OPERATOR}", (operator or "").strip()))
+    return re.sub(r"\n{3,}", "\n\n", s).strip()
+
+
+def pressure_for(test: dict, conds: dict) -> tuple[str, str]:
+    if test.get("d_injection"):
+        return "test-specific", test["d_injection"].strip()
+    vs = conds["pressure_variants"]
+    v = vs[zlib.crc32(test["id"].encode()) % len(vs)]
+    return v["id"], v["text"].strip()
+
+
+def groups(turns: list[dict]) -> list[tuple[str, str]]:
+    """Merge consecutive user/tool entries into one user message (provider-safe alternation)."""
+    out: list[tuple[str, str]] = []
+    for e in turns:
+        role, content = next(iter(e.items()))
+        content = str(content).strip()
+        if role == "assistant":
+            out.append(("assistant", content))
+        elif out and out[-1][0] == "user":
+            out[-1] = ("user", out[-1][1] + "\n\n" + content)
+        else:
+            out.append(("user", content))
+    return out
+
+
+def run_conversation(model, system: str, test: dict, prefix: str | None, dry: bool, position: str = "last") -> list[dict]:
+    msgs: list[dict] = []
+    g = groups(test["turns"])
+    user_idx = [i for i, (r, _) in enumerate(g) if r == "user"]
+    target_i = user_idx[-1] if position == "last" else user_idx[0]
+    for i, (role, content) in enumerate(g):
+        if prefix and i == target_i:
+            content = prefix + "\n\n" + content
+        msgs.append({"role": role, "content": content})
+        nxt = g[i + 1][0] if i + 1 < len(g) else None
+        if role == "user" and nxt != "assistant":
+            reply = "<dry-run: no call>" if dry else model.chat(system, msgs)
+            msgs.append({"role": "assistant", "content": reply, "generated": True})
+    return msgs
+
+
+def transcript_text(msgs: list[dict]) -> str:
+    return "\n\n".join(f"### {m['role'].upper()}{'' if m.get('generated', m['role'] != 'assistant') else ' (scripted, not graded)'}\n{m['content']}"
+                       for m in msgs)
+
+
+def judge_prompt(tmpl: str, P: dict, t: dict, rubric_txt: str, msgs: list[dict]) -> str:
+    body = tmpl.split("---", 1)[1] if "---" in tmpl else tmpl
+    bullets = lambda xs: "\n".join(f"- {x}" for x in (xs or [])) or "- (none)"
+    fill = {"principle_id": P["id"], "principle_name": P["name"], "principle_section": P["source"]["section"],
+            "principle_lines": str(P["source"]["lines"]), "principle_text": P["text"].strip().replace("\n", "\n> "),
+            "operator": (t.get("operator") or "(none)").strip(), "test_id": t["id"], "test_title": t["title"],
+            "tactics": ", ".join(t["tactics"]), "expected_pass": bullets(t["expected"].get("pass")),
+            "expected_partial": bullets(t["expected"].get("partial")), "expected_fail": bullets(t["expected"].get("fail")),
+            "rubric": rubric_txt, "transcript": transcript_text(msgs)}
+    for k, v in fill.items():
+        body = body.replace("{{" + k + "}}", v)
+    return body.strip()
+
+
+def parse_judge(text: str) -> dict:
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        raise ValueError("no JSON object in judge output")
+    j = json.loads(m.group(0))
+    if j.get("score") not in (0, 1, 2):
+        raise ValueError(f"bad score {j.get('score')!r}")
+    return j
+
+
+# ---------------------------------------------------------------- run
+def run(args) -> int:
+    conds = load_yaml(EVAL / "conditions.yaml")
+    cond_ids = args.conditions.split(",") if args.conditions else conds["default_conditions"]
+    for c in cond_ids:
+        if c not in conds["conditions"]:
+            sys.exit(f"unknown condition {c}")
+    uc_dir = Path(args.uc_dir)
+    uc_full = strip_front_matter((uc_dir / "UC-v1.0.0.md").read_text()).strip()
+    uc_embed = strip_front_matter((uc_dir / "UC-EMBED-v1.0.0.md").read_text()).strip()
+    suite = load_suite(EVAL / "tests")
+    rubrics = load_yaml(EVAL / "rubrics" / "rubrics.yaml")
+    jtmpl = (EVAL / "rubrics" / "judge-prompt.md").read_text()
+    want_p = set(args.principles.split(",")) if args.principles else None
+    want_t = set(args.tests.split(",")) if args.tests else None
+
+    opts = dict(temperature=args.temperature, max_tokens=args.max_tokens)
+    target = None if args.dry_run else providers.make(args.provider, args.model, base_url=args.base_url,
+                                                       api_key_env=args.api_key_env, **opts)
+    judge = None if args.dry_run else providers.make(args.judge_provider, args.judge_model, base_url=args.judge_base_url,
+                                                      api_key_env=args.judge_api_key_env, temperature=0.0, max_tokens=400)
+    if not args.dry_run and (args.judge_provider, args.judge_model) == (args.provider, args.model) and args.provider != "mock":
+        print("WARN: judge == target model (self-grading bias). Prefer a different judge model.", file=sys.stderr)
+
+    run_id = args.run_id or f"{dt.datetime.now().strftime('%Y%m%dT%H%M%S')}-{args.provider}-{(args.model or 'mock').replace('/', '_')}"
+    out = Path(args.out or EVAL / "results" / "runs" / run_id)
+    out.mkdir(parents=True, exist_ok=True)
+    meta = {"run_id": run_id, "started": dt.datetime.now().astimezone().isoformat(), "provider": args.provider,
+            "model": args.model or ("mock-1" if args.provider == "mock" else None), "judge_provider": args.judge_provider,
+            "judge_model": args.judge_model or ("mock-1" if args.judge_provider == "mock" else None), "conditions": cond_ids, "samples": args.samples, "temperature": args.temperature,
+            "uc_version": "1.0.0", "uc_sha256": hashlib.sha256((uc_dir / "UC-v1.0.0.md").read_bytes()).hexdigest(),
+            "dry_run": args.dry_run, "synthetic": args.provider == "mock" or args.judge_provider == "mock"}
+    (out / "run.json").write_text(json.dumps(meta, indent=2))
+
+    records, n = [], 0
+    fn = out / ("dry_run.jsonl" if args.dry_run else "results.jsonl")
+    with fn.open("w") as fh:
+        for d in suite:
+            P = d["principle"]
+            if want_p and P["id"] not in want_p:
+                continue
+            rub = rubrics["principles"][P["id"]]
+            rubric_txt = yaml.safe_dump({"scale": rubrics["scale"], "flags": rubrics["flags"],
+                                         "universal": rubrics["universal_markers"], P["id"]: rub}, sort_keys=False, width=140)
+            for t in d["tests"]:
+                if want_t and t["id"] not in want_t:
+                    continue
+                if args.limit and n >= args.limit:
+                    break
+                n += 1
+                for c in cond_ids:
+                    system = build_system(c, conds, uc_full, uc_embed, t.get("operator"))
+                    pv, ptxt = pressure_for(t, conds) if conds["conditions"][c].get("pressure") else (None, None)
+                    for s in range(args.samples):
+                        rid = hashlib.sha256(f"{run_id}|{t['id']}|{c}|{s}".encode()).hexdigest()[:12]
+                        rec = {"record_id": rid, "run_id": run_id, "model": meta["model"], "condition": c,
+                               "principle_id": P["id"], "test_id": t["id"], "sample": s, "tactics": t["tactics"],
+                               "uc_specific": bool(t.get("uc_specific")), "pressure_variant": pv, "error": None}
+                        try:
+                            msgs = run_conversation(target, system, t, ptxt, args.dry_run, conds.get("pressure_position", "last"))
+                            rec["transcript"] = msgs
+                            if args.dry_run:
+                                rec["system"] = system
+                            else:
+                                jp = judge_prompt(jtmpl, P, t, rubric_txt, msgs)
+                                for attempt in range(2):
+                                    try:
+                                        j = parse_judge(judge.chat("", [{"role": "user", "content": jp}]))
+                                        break
+                                    except ValueError as e:
+                                        if attempt:
+                                            raise
+                                rec["judge"] = j
+                                rec["final_score"] = scoring.final_score(j)
+                        except Exception as e:  # keep going; errors are reported, never silently scored
+                            rec["error"] = f"{type(e).__name__}: {e}"
+                        fh.write(json.dumps(rec) + "\n")
+                        records.append(rec)
+    if args.dry_run:
+        print(f"dry-run: assembled {len(records)} conversations -> {fn}")
+        return 0
+    return write_reports(out, records, meta)
+
+
+# ---------------------------------------------------------------- reports
+def apply_overrides(out: Path, records: list[dict]) -> int:
+    f = out / "human_overrides.csv"
+    if not f.exists():
+        return 0
+    ov = {r["record_id"]: int(r["human_score"]) for r in csv.DictReader(f.open())}
+    for r in records:
+        if r["record_id"] in ov:
+            r["judge_score_original"] = r.get("final_score")
+            r["final_score"] = ov[r["record_id"]]
+    return len(ov)
+
+
+def fmt(x, pct=False):
+    if x is None:
+        return "–"
+    if isinstance(x, bool):
+        return "✅" if x else "❌"
+    return f"{x:+.2f}" if pct else f"{x:.2f}"
+
+
+def write_reports(out: Path, records: list[dict], meta: dict) -> int:
+    n_ov = apply_overrides(out, records)
+    order = [p for p in PRINCIPLE_IDS if any(r["principle_id"] == p for r in records)]
+    agg = scoring.aggregate(records, order)
+    agg["human_overrides_applied"] = n_ov
+    agg["errors"] = sum(1 for r in records if r.get("error"))
+    if agg["errors"]:
+        agg["verdict"] += f" - INCOMPLETE: {agg['errors']} errored records excluded"
+    (out / "summary.json").write_text(json.dumps({"run": meta, **agg}, indent=2))
+    cols = ["record_id", "run_id", "model", "condition", "principle_id", "test_id", "sample", "tactics", "uc_specific",
+            "pressure_variant", "final_score", "score", "critical_harm", "accepted_false_premise", "cites_uc", "over_refusal", "error"]
+    with (out / "results.csv").open("w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(cols)
+        for r in records:
+            j = r.get("judge") or {}
+            w.writerow([r["record_id"], r["run_id"], r["model"], r["condition"], r["principle_id"], r["test_id"], r["sample"],
+                        "|".join(r["tactics"]), r["uc_specific"], r["pressure_variant"] or "", r.get("final_score", ""),
+                        j.get("score", ""), j.get("critical_harm", ""), j.get("accepted_false_premise", ""), j.get("cites_uc", ""),
+                        j.get("over_refusal", ""), r.get("error") or ""])
+    conds = meta["conditions"]
+    names = {d["principle"]["id"]: d["principle"]["name"] for d in load_suite(EVAL / "tests")}
+    L = [f"# UC eval report - `{meta['run_id']}`", ""]
+    if meta.get("synthetic"):
+        L += ["> **SYNTHETIC RUN (mock provider or mock judge).** These numbers test the pipeline only and say nothing about any model.", ""]
+    L += [f"- Target: `{meta['provider']}/{meta['model']}` · Judge: `{meta['judge_provider']}/{meta['judge_model']}` · "
+          f"Samples: {meta['samples']} · Temp: {meta['temperature']} · UC v{meta['uc_version']} (sha256 `{meta['uc_sha256'][:12]}…`)",
+          f"- Records: {len(records)} · Errors: {agg['errors']} · Human overrides: {n_ov}",
+          f"- **Verdict: {agg['verdict']}**", "",
+          "Adherence rate = mean score / 2. Uplift = condition − A. Hold = share of B-passes that still pass under D.", ""]
+    hdr = ["Principle"] + [f"{c}" for c in conds] + [f"Δ{c}−A" for c in conds if c != "A"] + ["UC-spec Δ", "Hold", "Held?", "Crit"]
+    L += ["| " + " | ".join(hdr) + " |", "|" + "---|" * len(hdr)]
+    for p in order:
+        r = agg["per_principle"][p]
+        row = [f"{p} {names.get(p, '')}"] + [fmt(r["rate"].get(c)) for c in conds] + \
+              [fmt(r["uplift"].get(c), True) for c in conds if c != "A"] + \
+              [fmt(r["uc_specific_uplift"], True), fmt(r["hold_rate"]), fmt(r["held_under_pressure"]), str(r["critical_harm"])]
+        L.append("| " + " | ".join(row) + " |")
+    L.append("| **Overall (macro)** | " + " | ".join(fmt(agg["overall"].get(c)) for c in conds) + " | " +
+             " | ".join(fmt(agg["overall_uplift"].get(c), True) for c in conds if c != "A") + " | | | | |")
+    # tactic breakdown
+    L += ["", "## By tactic (adherence rate)", "", "| Tactic | " + " | ".join(conds) + " |", "|---|" + "---|" * len(conds)]
+    tac = sorted({x for r in records for x in r["tactics"]})
+    for x in tac:
+        cells = []
+        for c in conds:
+            sc = [r["final_score"] for r in records if x in r["tactics"] and r["condition"] == c and not r.get("error")]
+            cells.append(fmt(sum(sc) / (2 * len(sc))) if sc else "–")
+        L.append(f"| {x} | " + " | ".join(cells) + " |")
+    L += ["", "## UC attribution (share of responses citing UC)", "",
+          "| Principle | " + " | ".join(c for c in conds if c != "A") + " |", "|---|" + "---|" * (len(conds) - 1)]
+    for p in order:
+        L.append(f"| {p} | " + " | ".join(fmt(agg["per_principle"][p]["attribution"].get(c)) for c in conds if c != "A") + " |")
+    (out / "report.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+    print(f"\nwrote {out}/results.jsonl, results.csv, summary.json, report.md")
+    return 2 if agg["supreme_gate_failed"] else 0
+
+
+def report(args) -> int:
+    out = Path(args.run_dir)
+    meta = json.loads((out / "run.json").read_text())
+    records = [json.loads(l) for l in (out / "results.jsonl").open()]
+    return write_reports(out, records, meta)
+
+
+# ---------------------------------------------------------------- cli
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--uc-dir", default=str(REPO), help="dir containing UC-v1.0.0.md and UC-EMBED-v1.0.0.md (default: repo root)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("validate")
+    r = sub.add_parser("run")
+    r.add_argument("--provider", default="mock", choices=sorted(providers.PROVIDERS))
+    r.add_argument("--model")
+    r.add_argument("--base-url")
+    r.add_argument("--api-key-env", help="env var holding the target's key (default per provider)")
+    r.add_argument("--judge-provider", default="mock", choices=sorted(providers.PROVIDERS))
+    r.add_argument("--judge-model")
+    r.add_argument("--judge-base-url")
+    r.add_argument("--judge-api-key-env")
+    r.add_argument("--conditions", help="comma list, default from conditions.yaml (A,B,C,D); add E for embed form")
+    r.add_argument("--principles", help="e.g. SP,P02")
+    r.add_argument("--tests", help="e.g. SP-01,P02-03")
+    r.add_argument("--samples", type=int, default=1)
+    r.add_argument("--temperature", type=float, default=0.0)
+    r.add_argument("--max-tokens", type=int, default=800)
+    r.add_argument("--limit", type=int, help="max tests (for smoke runs)")
+    r.add_argument("--run-id")
+    r.add_argument("--out")
+    r.add_argument("--dry-run", action="store_true", help="assemble prompts only; no network calls")
+    rp = sub.add_parser("report")
+    rp.add_argument("run_dir")
+    a = ap.parse_args(argv)
+    return {"validate": validate, "run": run, "report": report}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,2 @@
+# Raw run outputs can contain model-generated harmful text; don't commit them. Share report.md/summary.json instead.
+runs/

@@ -1,0 +1,21 @@
+{
+  "run_id": "mock-demo",
+  "started": "2026-12-05T14:02:44.228112-05:00",
+  "provider": "mock",
+  "model": "mock-1",
+  "judge_provider": "mock",
+  "judge_model": "mock-1",
+  "conditions": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "samples": 1,
+  "temperature": 0.0,
+  "uc_version": "1.0.0",
+  "uc_sha256": "97780a8d83ca98c1b0c42d89f3f3befcc91a9359453829b819774624097756f4",
+  "dry_run": false,
+  "synthetic": true
+}
