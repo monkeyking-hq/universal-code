@@ -92,6 +92,12 @@ Use **[GETTING-STARTED.md](GETTING-STARTED.md)** when you need vendoring, commit
 
 If you pin or follow the Universal Code, please add your project to **[ADOPTERS.md](ADOPTERS.md)** (open a PR). That list is voluntary public signal, not certification. Sharing how you pin (vendored, versioned URL, commit pin) helps others adopt cleanly.
 
+## Evaluation and Results
+
+The [eval/](eval/README.md) directory contains a CC0 1.0 adversarial test suite (75 tests across the Supreme Principle and all 10 Foundational Principles) that measures in-context adherence against baseline training values.
+
+See **[eval/RESULTS.md](eval/RESULTS.md)** for published cross-vendor benchmark results on `v1.0.1`.
+
 ## How We Made It
 
 We distilled the principles from the common moral denominators across major traditions, including Judaism, Christianity, Islam, Buddhism, Hinduism, Confucianism, Taoism, Stoicism, and secular humanist ethics.
