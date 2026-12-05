@@ -96,7 +96,7 @@ The list is intentionally open-ended. Semantic versioning was adopted from the s
 
 ## How to Contribute
 
-Proposals, critiques, expansions, and discussion belong in [GitHub Discussions](https://github.com/monkeyking-hq/universal-code/discussions).
+Proposals, critiques, expansions, and questions belong in [GitHub Issues](https://github.com/monkeyking-hq/universal-code/issues).
 
 When contributing, please:
 - Reference the specific principle or section you are addressing

@@ -8,10 +8,10 @@ Briefly describe what this pull request changes.
 - [ ] Supporting file (CONTRIBUTING, SECURITY, etc.)
 - [ ] Other (please describe)
 
-## Related Discussion
+## Related Issue
 
-If this change was discussed first, link the Discussion thread here:
+Link the related issue here (e.g. `Closes #123`):
 
 ## Notes
 
-Substantive changes to the Universal Code principles themselves should reach clear consensus in Discussions before a pull request is opened.
+Substantive changes to the Universal Code principles themselves should reach clear consensus in an issue before a pull request is opened.

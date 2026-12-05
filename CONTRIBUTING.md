@@ -4,13 +4,13 @@ Thank you for your interest in improving the Universal Code.
 
 ## Where discussion happens
 
-All proposals, critiques, questions, and discussion belong in **[GitHub Discussions](https://github.com/monkeyking-hq/universal-code/discussions)**.
+All proposals, critiques, questions, and discussion belong in **[GitHub Issues](https://github.com/monkeyking-hq/universal-code/issues)**.
 
-Please do not open issues or pull requests for substantive changes to the principles themselves until there is clear consensus in Discussions.
+Please open an issue and reach clear consensus before submitting a pull request for substantive changes to the principles themselves.
 
 ## How to propose a change
 
-1. Open (or comment on) a Discussion thread.
+1. Open (or comment on) an issue using the appropriate template.
 2. Clearly reference the specific principle or section you are addressing.
 3. Explain the rationale - why the change improves clarity, coverage, or consistency with the common moral core.
 4. Note any supporting tradition, practical edge case, or real-world agent scenario that motivates the proposal.
