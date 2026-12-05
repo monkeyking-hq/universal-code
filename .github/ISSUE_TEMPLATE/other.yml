@@ -6,9 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Most proposals and discussion about the Universal Code itself belong in **[Discussions](https://github.com/monkeyking-hq/universal-code/discussions)**.
-
-        Use this issue type only if you have a concrete repository problem that is not a documentation fix.
+        Use this template for general questions, feedback, or repository issues that do not fit the Proposal or Documentation templates.
   - type: textarea
     id: description
     attributes:

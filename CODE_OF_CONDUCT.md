@@ -21,7 +21,7 @@ In particular:
 
 ## Community expectations
 
-Beyond the Universal Code, the following practical expectations apply in Discussions, issues, and any other project spaces:
+Beyond the Universal Code, the following practical expectations apply in issues, pull requests, and any other project spaces:
 
 - Stay on topic and argue in good faith.
 - Critique ideas and wording, not people.
@@ -37,4 +37,4 @@ Serious or repeated violations may result in temporary or permanent exclusion fr
 
 ## Reporting
 
-If you experience or witness behavior that violates this Code of Conduct, please report it via GitHub Discussions or contact the maintainers through the organization.
+If you experience or witness behavior that violates this Code of Conduct, please open an issue or contact the maintainers directly through the organization.

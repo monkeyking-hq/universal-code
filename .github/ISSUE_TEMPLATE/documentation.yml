@@ -8,7 +8,7 @@ body:
       value: |
         Use this template for typos, broken links, formatting issues, or small documentation improvements.
 
-        **Substantive changes to the principles themselves should go to [Discussions](https://github.com/monkeyking-hq/universal-code/discussions) first.**
+        **Substantive changes to the principles themselves should use the Principle / Standard Proposal template.**
   - type: textarea
     id: description
     attributes:

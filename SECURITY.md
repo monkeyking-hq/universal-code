@@ -8,7 +8,7 @@ If you believe there is a security-relevant issue with this repository itself (f
 
 **security@monkeyking.dev**
 
-You may also open a Discussion in the repository if the concern does not require confidentiality.
+You may also open an issue in the repository if the concern does not require confidentiality.
 
 ## Scope
 

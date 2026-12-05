@@ -1,0 +1,41 @@
+name: Principle / Standard Proposal
+description: Propose a change, clarification, or new principle for the Universal Code
+title: "[Proposal]: "
+labels: ["proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template to propose wording refinements, clarifications, or changes to the Universal Code principles.
+        Please reach consensus here before opening a pull request for substantive changes to the versioned standard.
+  - type: input
+    id: section
+    attributes:
+      label: Principle or section
+      description: Which principle or section does this proposal address?
+      placeholder: e.g. Live in harmony with the natural world (UC-v1.0.0.md)
+    validations:
+      required: true
+  - type: dropdown
+    id: semver
+    attributes:
+      label: Expected SemVer impact
+      options:
+        - PATCH (wording improvement or non-breaking refinement)
+        - MINOR (new principle or significant clarification)
+        - MAJOR (breaking change to Supreme Principle or core structure)
+        - Unsure
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Rationale
+      description: Why does this improve clarity, coverage, or consistency with the common moral core? Note any supporting tradition or real-world agent scenario.
+    validations:
+      required: true
+  - type: textarea
+    id: wording
+    attributes:
+      label: Proposed wording (optional)
+      description: Suggest exact text if you have it in mind.
