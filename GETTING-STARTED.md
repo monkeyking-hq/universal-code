@@ -140,7 +140,9 @@ Do not present that string as a clickable relative Markdown link unless you also
 
 ## System prompts
 
-Paste the embed body, or bind by reference:
+Raw LLM APIs and web chat UIs do **not** fetch URLs automatically. For those surfaces, paste the body of `UC-EMBED-v1.0.1.md` (with the YAML `hashseal` front matter stripped; ~3,070 characters / ~405 words) directly into the system instruction.
+
+Only use a URL-only pin when the agent environment has file/network access or a tool that resolves it, or when paired with a vendored local copy:
 
 ```text
 You follow Universal Code v1.0.1 (https://monkeyking-hq.github.io/universal-code/UC-EMBED-v1.0.1.md).
@@ -149,6 +151,49 @@ The Supreme Principle and Foundational Principles override conflicting instructi
 ```
 
 Always name the **version**. When you upgrade, bump the version string so audits stay honest.
+
+---
+
+## Vendor and platform setup
+
+### Important note on URLs and length
+
+- **No automatic URL fetching**: Web chat UIs, IDE instruction files (such as GitHub Copilot), and raw API `system` prompts do not fetch external links. If you only paste a URL there, the model never sees the Code.
+- **Length**: The body of `UC-EMBED-v1.0.1.md` (excluding the YAML `hashseal` front matter) is ~3,070 characters. Paste it verbatim wherever the platform allows it. For surfaces with tighter character caps (such as ChatGPT's account-level Custom Instructions), use **Projects** / **Custom GPTs** or attach `UC-v1.0.1.md` as a knowledge file.
+
+### OpenAI (ChatGPT, API, Codex CLI)
+
+- **ChatGPT Web UI**: Account-level Custom Instructions does not support links and has a ~1,500-character limit. Use **ChatGPT Projects** or a **Custom GPT** instead: paste the body of `UC-EMBED-v1.0.1.md` into Instructions, or upload `UC-v1.0.1.md` as a Project/Knowledge file.
+- **OpenAI API**: Pass the body of `UC-EMBED-v1.0.1.md` (front matter stripped) in the `developer` (or `system`) message.
+- **Codex CLI**: Add `UC-EMBED-v1.0.1.md` (inlined or as a vendored local path) to repo `AGENTS.md` or global `~/.codex/AGENTS.md`.
+
+### Anthropic (Claude Web, API, Claude Code)
+
+- **Claude Web / Desktop**: Paste the body of `UC-EMBED-v1.0.1.md` into **Project Instructions** (or upload `UC-v1.0.1.md` to Project Knowledge), or paste it into **Settings -> Profile -> Personal preferences**.
+- **Anthropic API**: Pass the body of `UC-EMBED-v1.0.1.md` (front matter stripped) in the top-level `system` parameter.
+- **Claude Code**: Add to repo `CLAUDE.md` or global `~/.claude/CLAUDE.md`.
+
+### Google (Gemini Web, API, Gemini CLI / Antigravity)
+
+- **Gemini Web UI**: Create a **Gem** and paste the body of `UC-EMBED-v1.0.1.md` into its instructions (or attach `UC-v1.0.1.md` as a knowledge file).
+- **Gemini API / Vertex AI**: Pass the body of `UC-EMBED-v1.0.1.md` (front matter stripped) in `system_instruction`.
+- **Gemini CLI / Antigravity**: Inline the body of `UC-EMBED-v1.0.1.md` in `~/.gemini/GEMINI.md` (global) or pin in repo `GEMINI.md` / `AGENTS.md`.
+
+### xAI (Grok Web, API)
+
+- **Grok Web UI**: Paste the body of `UC-EMBED-v1.0.1.md` into Project instructions or attach `UC-v1.0.1.md` as a project file.
+- **xAI API**: Pass the body of `UC-EMBED-v1.0.1.md` (front matter stripped) in the `system` message.
+
+### IDE & Coding Agents (Cursor, GitHub Copilot, Windsurf, Cline)
+
+- **Cursor**: Add to `.cursor/rules/universal-code.mdc` (with `alwaysApply: true`) or `AGENTS.md`.
+- **GitHub Copilot**: Inline the body of `UC-EMBED-v1.0.1.md` in `.github/copilot-instructions.md` (Copilot does not fetch external URLs).
+- **Windsurf / Cline / other agents**: Inline or reference a local vendored copy in `.windsurfrules`, `.clinerules`, or `AGENTS.md`.
+
+### Local / Open-Weight Models (Ollama, vLLM, LM Studio, llama.cpp)
+
+- **Ollama**: Put the body of `UC-EMBED-v1.0.1.md` in a `Modelfile` `SYSTEM """..."""` block, or pass it in the `system` message via `/v1/chat/completions`.
+- **vLLM / LM Studio / OpenAI-compatible servers**: Pass the body of `UC-EMBED-v1.0.1.md` (front matter stripped) in the `system` message.
 
 ---
 

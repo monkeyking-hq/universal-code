@@ -70,6 +70,20 @@ This project follows the [Universal Code v1.0.1](https://monkeyking-hq.github.io
 
 Always name the **version** (`v1.0.1`). When you upgrade, bump the version string so audits stay honest.
 
+### By platform (web UIs, APIs, and coding agents)
+
+Web chat UIs and raw LLM APIs do **not** fetch URLs automatically, and some (such as ChatGPT's account-level Custom Instructions) disallow links outright and enforce a ~1,500-character limit—smaller than `UC-EMBED-v1.0.1.md` (~3,070 characters without front matter). On those surfaces, paste the body of `UC-EMBED-v1.0.1.md` (stripping the YAML `hashseal` front matter) directly into Project/system instructions, or upload `UC-v1.0.1.md` as a knowledge file.
+
+| Platform | Where to put it |
+|---|---|
+| **ChatGPT** (Web / API / Codex) | **Projects** or **Custom GPTs** (paste embed or upload `UC-v1.0.1.md`); API `developer`/`system` message; Codex `AGENTS.md` |
+| **Claude** (Web / API / Claude Code) | **Project Instructions** or **Personal preferences** (paste embed); API `system` parameter; `CLAUDE.md` / `~/.claude/CLAUDE.md` |
+| **Gemini** (Web / API / CLI & Antigravity) | **Gems** (paste embed or attach file); API `system_instruction`; `GEMINI.md` / `~/.gemini/GEMINI.md` |
+| **Grok** (Web / API) | **Project instructions** or attached file; API `system` message |
+| **IDE / Local** (Cursor, Copilot, Ollama, vLLM) | `.cursor/rules/`, `.github/copilot-instructions.md`, Ollama `Modelfile` `SYSTEM`, or API `system` message |
+
+See **[GETTING-STARTED.md](GETTING-STARTED.md#vendor-and-platform-setup)** for step-by-step instructions per vendor.
+
 ### Production and monorepos
 
 Use **[GETTING-STARTED.md](GETTING-STARTED.md)** when you need vendoring, commit-SHA pins, nested `AGENTS.md` paths, or a short adoption checklist.
