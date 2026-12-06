@@ -80,9 +80,13 @@ class OpenAICompatible(Provider):
                 "messages": ([{"role": "system", "content": system}] if system else []) + api_messages(messages)}
         out = self._post(self.base_url.rstrip("/") + "/chat/completions", body, headers)
         try:
-            return out["choices"][0]["message"]["content"] or ""
+            choice = out["choices"][0]
+            content = (choice["message"].get("content") or "").strip()
         except (KeyError, IndexError) as e:
             raise ProviderError(f"{self.name}: unexpected response {str(out)[:300]}") from e
+        if not content:
+            raise ProviderError(f"{self.name}: empty content (finish_reason={choice.get('finish_reason')}; raise --max-tokens for reasoning models)")
+        return content
 
 
 class XAI(OpenAICompatible):
