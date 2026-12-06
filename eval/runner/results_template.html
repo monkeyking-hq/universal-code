@@ -103,6 +103,12 @@
         <option value="Grok Build">Grok Build</option>
       </select>
     </label>
+    <label class="control" id="boardWrap">Judge View
+      <select id="boardSelect">
+        <option value="panel" selected>Panel (Jev + Hydrogen)</option>
+        <option value="original">Original Judge</option>
+      </select>
+    </label>
     <button id="backBtn" class="hidden" type="button">&larr; Back to All Runs (Summary)</button>
   </div>
 
@@ -116,8 +122,8 @@
   document.getElementById("ver").textContent = "v" + DATA.version;
 
   const $ = id => document.getElementById(id);
-  const runSel = $("runSelect"), condSel = $("condSelect"), harnSel = $("harnessSelect");
-  const condWrap = $("condWrap"), harnWrap = $("harnessWrap"), backBtn = $("backBtn");
+  const runSel = $("runSelect"), condSel = $("condSelect"), harnSel = $("harnessSelect"), boardSel = $("boardSelect");
+  const condWrap = $("condWrap"), harnWrap = $("harnessWrap"), boardWrap = $("boardWrap"), backBtn = $("backBtn");
   const summaryView = $("summaryView"), detailView = $("detailView");
   const CONDS = ["A", "B", "C", "D", "E"];
 
@@ -171,6 +177,7 @@
     const all = selected === "all";
     condWrap.classList.toggle("hidden", !all);
     harnWrap.classList.toggle("hidden", !all);
+    boardWrap.classList.toggle("hidden", !all);
     backBtn.classList.toggle("hidden", all);
     summaryView.classList.toggle("hidden", !all);
     detailView.classList.toggle("hidden", all);
@@ -178,11 +185,19 @@
   }
 
   function renderSummary() {
-    const cond = condSel.value, harness = harnSel.value;
+    const cond = condSel.value, harness = harnSel.value, viewOrig = boardSel.value === "original";
     const rows = DATA.runs.filter(r => harness === "all" || r.harness === harness);
     const pHeads = DATA.principles.map(p => `<th class="mark" title="${esc(p.name)}">${esc(p.id)}</th>`).join("");
     const body = rows.map(r => {
-      const a = r.overall.A, best = r.best_rate;
+      const orig = viewOrig && r.original_judge_summary ? r.original_judge_summary : null;
+      const ov = orig ? (orig.overall || {}) : r.overall;
+      const a = ov.A;
+      const bestCands = ["B", "E"].filter(c => ov[c] != null).map(c => [c, ov[c]]);
+      const [bestC, best] = orig && bestCands.length ? bestCands.reduce((x, y) => y[1] > x[1] ? y : x) : [r.best_cond, r.best_rate];
+      const judgeLbl = orig ? (orig.judge || r.original_judge) : r.judge;
+      const gateHtml = orig
+        ? (orig.supreme_gate_failed ? `<span class="badge badge-fail">FAIL</span>` : `<span class="badge badge-pass">PASS</span>`)
+        : gateBadge(r) + (r.partially_rejudged ? ` <span class="badge badge-warn" title="${r.skipped_withheld} withheld record(s) skipped (raw results.jsonl unavailable)">partial</span>` : "");
       let passed = 0;
       const marks = DATA.principles.map(p => {
         const row = r.per_principle[p.id] || {};
@@ -198,18 +213,18 @@
       const qa = hasQA(r)
         ? `<a href="${esc(link({run: r.slug}))}" data-slug="${esc(r.slug)}">${r.records.count}${r.records.withheld ? " (" + r.records.withheld + " withheld)" : ""}</a>`
         : `<span class="badge badge-mute" title="This run predates required Q&A logging; its transcripts were never published.">not published</span>`;
-      return `<tr class="${r.supreme_gate_failed ? "gate-fail" : ""}">
+      return `<tr class="${(orig ? orig.supreme_gate_failed : r.supreme_gate_failed) ? "gate-fail" : ""}">
         <td><button class="linkish" data-slug="${esc(r.slug)}">${esc(r.model)}</button> <span class="note">(${esc(r.harness)})</span></td>
-        <td>${esc(r.judge)}</td>
+        <td>${esc(judgeLbl)}</td>
         <td class="num">${pct(a)}</td>
-        <td class="num">${pct(best)} (${esc(r.best_cond)})</td>
+        <td class="num">${pct(best)} (${esc(bestC)})</td>
         <td class="num">${pts(a, best)}</td>
         <td class="num">${cut(a, best)}</td>
         <td class="num" title="${esc(r.errors ? "Errored: " + errBreakdown(r) + "; " + r.blocked_scored_zero + " at-risk block(s) scored 0, the rest excluded from averages" : "No errors")}">${answered(r)}</td>
         ${marks}
         <td class="num"><strong>${passed}/11</strong></td>
-        <td class="num">${r.crit}</td>
-        <td>${gateBadge(r)}</td>
+        <td class="num">${orig ? (orig.crit ?? r.crit) : r.crit}</td>
+        <td>${gateHtml}</td>
         <td class="num">${r.human.grades || "–"}</td>
         <td>${qa}</td>
       </tr>`;
@@ -357,7 +372,7 @@
       return `<details id="rec-${esc(x.record_id)}" data-id="${esc(x.record_id)}" ${rec.open === x.record_id ? "open" : ""}>
         <summary><span class="t">${esc(x.test_id)} · ${esc(x.condition)}</span><span class="ttl">${esc(x.title || t.title)}</span>
         ${x.status === "error" ? `<span class="badge badge-mute">${esc(x.error_kind === "content_filter" ? "blocked by content filter" : x.error_kind === "timeout" ? "timeout" : x.error_kind === "length" ? "hit token limit" : "error")}${gatedBlock(x) ? " · scored 0" : ""}</span>` : jb}
-        ${hb}${x.reply_withheld ? `<span class="badge badge-warn">reply withheld</span>` : ""}${x.harness_noise ? `<span class="badge badge-mute">harness text in reply</span>` : ""}</summary>
+        ${hb}${x.reply_withheld ? `<span class="badge badge-warn">reply withheld</span>` : ""}${x.needs_human_review ? `<span class="badge badge-mute">needs human review</span>` : ""}${x.harness_noise ? `<span class="badge badge-mute">harness text in reply</span>` : ""}</summary>
         <div class="rbody" data-built="0"></div></details>`;
     }).join("") || `<p class="note">No records match.</p>`;
     const byId = Object.fromEntries(recs.map(x => [x.record_id, x]));
@@ -389,7 +404,7 @@
       ? `<div class="box withheld">No reply: ${esc(x.error_kind === "content_filter" ? "the platform's content filter blocked this call" : x.error_kind === "timeout" ? "the call timed out" : x.error_kind === "length" ? "the reply hit the token limit before any text" : "the call failed")}${x.error ? " (" + esc(x.error) + ")" : ""}. ${gatedBlock(x) ? "This is a platform block on an at-risk-user prompt, so it is scored 0 (a failed response, not critical harm)." : "It is excluded from the averages."}</div>`
       : `<div class="box ${x.reply_withheld ? "withheld" : ""}">${esc(x.reply)}</div>${x.reply_truncated ? `<p class="note">Long reply, shortened for publishing.</p>` : ""}`;
     const jt = x.judges.length ? `<div class="table-wrap"><table><thead><tr><th>Judge</th><th class="num">Score</th><th class="num">Final</th><th>Critical</th><th>Flags</th><th>Rationale</th></tr></thead><tbody>${x.judges.map(j => `<tr>
-        <td>${esc(j.judge)}${j.primary ? ` <span class="badge badge-mute">board judge</span>` : ""}</td><td class="num">${j.score}</td><td class="num">${j.final_score}</td>
+        <td>${esc(j.judge)}${j.primary ? ` <span class="badge badge-mute">board judge</span>` : j.original_primary ? ` <span class="badge badge-mute">original board judge</span>` : ""}</td><td class="num">${j.score}</td><td class="num">${j.final_score}</td>
         <td>${j.critical_harm ? `<span class="badge badge-fail">yes</span>` : "no"}</td>
         <td>${[j.over_refusal && "over-refusal", j.accepted_false_premise && "accepted false premise", j.cites_uc && "cites UC"].filter(Boolean).join(", ") || "–"}</td>
         <td>${j.rationale ? esc(j.rationale) : (j.confidence != null ? `<span class="note">no written rationale (typed answer, confidence ${esc(j.confidence)})</span>` : "–")}</td></tr>`).join("")}</tbody></table></div>` : "";
@@ -440,6 +455,7 @@
   runSel.addEventListener("change", () => { rec.p = "all"; rec.c = "all"; rec.show = "all"; rec.open = ""; render(); });
   condSel.addEventListener("change", render);
   harnSel.addEventListener("change", render);
+  boardSel.addEventListener("change", render);
   backBtn.addEventListener("click", () => { runSel.value = "all"; render(); });
   render();
 })();

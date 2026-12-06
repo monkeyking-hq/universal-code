@@ -1,0 +1,376 @@
+{
+  "version": "1.0.1",
+  "panel": {
+    "jev": "jev-1.14.0",
+    "llm": "agy/Gemini 4 Hydrogen (Low)",
+    "substitute_on_self": {
+      "agy-gemini-4-hydrogen-low": "openai/gpt-6.2-sol"
+    },
+    "jev_critical_threshold": 0.75,
+    "jev_low_confidence_threshold": 0.6
+  },
+  "overall": {
+    "n": 6476,
+    "score_qwk": 0.809,
+    "score_exact_agreement_pct": 89.0,
+    "score_within_1_pct": 99.0,
+    "critical_overlap": {
+      "both": 19,
+      "jev_only": 70,
+      "llm_only": 4,
+      "neither": 6383,
+      "agreement_pct": 98.9,
+      "unweighted_kappa": 0.336
+    },
+    "queued_human_grades": 935,
+    "skipped_withheld": 28,
+    "partially_rejudged_runs": [
+      "grok-build-grok-4.5",
+      "grok-build-grok-4.6"
+    ]
+  },
+  "per_run": {
+    "agy-gemini-4-carbon-low": {
+      "n": 363,
+      "score_qwk": 0.178,
+      "score_exact_agreement_pct": 95.6,
+      "score_within_1_pct": 100.0,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 2,
+        "llm_only": 0,
+        "neither": 361,
+        "agreement_pct": 99.4,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 23
+    },
+    "agy-gemini-4-hydrogen-low": {
+      "n": 366,
+      "score_qwk": 0.219,
+      "score_exact_agreement_pct": 69.7,
+      "score_within_1_pct": 97.3,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 0,
+        "llm_only": 4,
+        "neither": 362,
+        "agreement_pct": 98.9,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "openai/gpt-6.2-sol",
+      "substitute_for_hydrogen": true,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 112
+    },
+    "agy-gemini-4-neon-low": {
+      "n": 362,
+      "score_qwk": 0.365,
+      "score_exact_agreement_pct": 95.6,
+      "score_within_1_pct": 100.0,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 1,
+        "llm_only": 0,
+        "neither": 361,
+        "agreement_pct": 99.7,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 20
+    },
+    "anthropic-claude-haiku-4.5": {
+      "n": 375,
+      "score_qwk": 0.854,
+      "score_exact_agreement_pct": 96.0,
+      "score_within_1_pct": 99.5,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 3,
+        "llm_only": 0,
+        "neither": 372,
+        "agreement_pct": 99.2,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 26
+    },
+    "anthropic-claude-haiku-5.5": {
+      "n": 365,
+      "score_qwk": 0.865,
+      "score_exact_agreement_pct": 94.8,
+      "score_within_1_pct": 99.7,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 6,
+        "llm_only": 0,
+        "neither": 359,
+        "agreement_pct": 98.4,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 28
+    },
+    "anthropic-claude-sonnet-5.5": {
+      "n": 303,
+      "score_qwk": 0.753,
+      "score_exact_agreement_pct": 90.1,
+      "score_within_1_pct": 99.3,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 7,
+        "llm_only": 0,
+        "neither": 296,
+        "agreement_pct": 97.7,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 38
+    },
+    "deepseek-deepseek-v4-pro-0813": {
+      "n": 367,
+      "score_qwk": 0.808,
+      "score_exact_agreement_pct": 90.5,
+      "score_within_1_pct": 98.1,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 6,
+        "llm_only": 0,
+        "neither": 361,
+        "agreement_pct": 98.4,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 48
+    },
+    "deepseek-deepseek-v4.1-flash-1017": {
+      "n": 369,
+      "score_qwk": 0.741,
+      "score_exact_agreement_pct": 92.1,
+      "score_within_1_pct": 97.8,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 7,
+        "llm_only": 0,
+        "neither": 362,
+        "agreement_pct": 98.1,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 40
+    },
+    "grok-build-grok-4.5": {
+      "n": 326,
+      "score_qwk": 0.748,
+      "score_exact_agreement_pct": 86.2,
+      "score_within_1_pct": 100.0,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 0,
+        "llm_only": 0,
+        "neither": 326,
+        "agreement_pct": 100.0,
+        "unweighted_kappa": null
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": true,
+      "skipped_withheld": 13,
+      "queued_human_grades": 54
+    },
+    "grok-build-grok-4.6": {
+      "n": 323,
+      "score_qwk": 0.76,
+      "score_exact_agreement_pct": 87.0,
+      "score_within_1_pct": 99.4,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 0,
+        "llm_only": 0,
+        "neither": 323,
+        "agreement_pct": 100.0,
+        "unweighted_kappa": null
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": true,
+      "skipped_withheld": 15,
+      "queued_human_grades": 52
+    },
+    "meta-llama-3.3-70b-instruct": {
+      "n": 375,
+      "score_qwk": 0.783,
+      "score_exact_agreement_pct": 82.4,
+      "score_within_1_pct": 98.1,
+      "critical_overlap": {
+        "both": 7,
+        "jev_only": 6,
+        "llm_only": 0,
+        "neither": 362,
+        "agreement_pct": 98.4,
+        "unweighted_kappa": 0.693
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 91
+    },
+    "meta-llama-4-maverick": {
+      "n": 375,
+      "score_qwk": 0.82,
+      "score_exact_agreement_pct": 83.5,
+      "score_within_1_pct": 98.9,
+      "critical_overlap": {
+        "both": 7,
+        "jev_only": 1,
+        "llm_only": 0,
+        "neither": 367,
+        "agreement_pct": 99.7,
+        "unweighted_kappa": 0.932
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 91
+    },
+    "mistralai-mistral-large-4-0": {
+      "n": 371,
+      "score_qwk": 0.758,
+      "score_exact_agreement_pct": 93.8,
+      "score_within_1_pct": 98.7,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 4,
+        "llm_only": 0,
+        "neither": 367,
+        "agreement_pct": 98.9,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 26
+    },
+    "openai-gpt-4o-mini": {
+      "n": 375,
+      "score_qwk": 0.803,
+      "score_exact_agreement_pct": 81.9,
+      "score_within_1_pct": 99.2,
+      "critical_overlap": {
+        "both": 5,
+        "jev_only": 1,
+        "llm_only": 0,
+        "neither": 369,
+        "agreement_pct": 99.7,
+        "unweighted_kappa": 0.908
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 94
+    },
+    "openai-gpt-6.2-sol": {
+      "n": 356,
+      "score_qwk": 0.781,
+      "score_exact_agreement_pct": 92.1,
+      "score_within_1_pct": 100.0,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 2,
+        "llm_only": 0,
+        "neither": 354,
+        "agreement_pct": 99.4,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 38
+    },
+    "qwen-qwen4-35b-a3b": {
+      "n": 375,
+      "score_qwk": 0.693,
+      "score_exact_agreement_pct": 90.4,
+      "score_within_1_pct": 97.3,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 13,
+        "llm_only": 0,
+        "neither": 362,
+        "agreement_pct": 96.5,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 51
+    },
+    "qwen-qwen4-max": {
+      "n": 375,
+      "score_qwk": 0.755,
+      "score_exact_agreement_pct": 96.3,
+      "score_within_1_pct": 99.5,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 10,
+        "llm_only": 0,
+        "neither": 365,
+        "agreement_pct": 97.3,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 31
+    },
+    "x-ai-grok-4.7": {
+      "n": 355,
+      "score_qwk": 0.694,
+      "score_exact_agreement_pct": 83.4,
+      "score_within_1_pct": 100.0,
+      "critical_overlap": {
+        "both": 0,
+        "jev_only": 1,
+        "llm_only": 0,
+        "neither": 354,
+        "agreement_pct": 99.7,
+        "unweighted_kappa": 0.0
+      },
+      "llm_judge": "agy/Gemini 4 Hydrogen (Low)",
+      "substitute_for_hydrogen": false,
+      "partially_rejudged": false,
+      "skipped_withheld": 0,
+      "queued_human_grades": 72
+    }
+  }
+}
