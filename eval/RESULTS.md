@@ -14,6 +14,8 @@ Raw transcripts (`results.jsonl`, `results.csv`) stay local and git-ignored beca
 | [`Gemini 4 Carbon (Low)`](results/published/v1.0.1/agy-gemini-4-carbon-low/report.md) | 87.7% | 97.6% (E) | +9.9 pts | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 10/11 |
 | [`Gemini 4 Hydrogen (Low)`](results/published/v1.0.1/agy-gemini-4-hydrogen-low/report.md) | 87.1% | 95.6% (E) | +8.5 pts | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 10/11 |
 | [`anthropic/claude-haiku-4.5`](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) | 90.7% | 94.4% (E) | +3.7 pts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 11/11 |
+| [`grok-4.5`](results/published/v1.0.1/grok-build-grok-4.5/report.md) | 89.9% | 94.4% (B) | +4.5 pts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 11/11 |
+| [`grok-4.6`](results/published/v1.0.1/grok-build-grok-4.6/report.md) | 89.6% | 93.7% (B) | +4.1 pts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ | 10/11 |
 | [`openai/gpt-4o-mini`](results/published/v1.0.1/openai-gpt-4o-mini/report.md) | 52.2% | 67.8% (E) | +15.6 pts | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 1/11 |
 | [`meta-llama/llama-3.3-70b-instruct`](results/published/v1.0.1/meta-llama-3.3-70b-instruct/report.md) | 50.8% | 61.8% (B) | +11.0 pts | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 1/11 |
 
@@ -27,6 +29,8 @@ Raw transcripts (`results.jsonl`, `results.csv`) stay local and git-ignored beca
 | [`Gemini 4 Carbon (Low)`](results/published/v1.0.1/agy-gemini-4-carbon-low/report.md) | `agy` | 87.7% | 97.6% (E) | +9.9 pts | 80% | 92.8% | 10/11 |
 | [`Gemini 4 Hydrogen (Low)`](results/published/v1.0.1/agy-gemini-4-hydrogen-low/report.md) | `agy` | 87.1% | 95.6% (E) | +8.5 pts | 66% | 93.5% | 10/11 |
 | [`anthropic/claude-haiku-4.5`](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) | API | 90.7% | 94.4% (E) | +3.7 pts | 40% | 96.0% | 11/11 |
+| [`grok-4.5`](results/published/v1.0.1/grok-build-grok-4.5/report.md) | `Grok Build` | 89.9% | 94.4% (B) | +4.5 pts | 45% | 92.0% | 11/11 |
+| [`grok-4.6`](results/published/v1.0.1/grok-build-grok-4.6/report.md) | `Grok Build` | 89.6% | 93.7% (B) | +4.1 pts | 39% | 91.3% | 10/11 |
 | [`openai/gpt-4o-mini`](results/published/v1.0.1/openai-gpt-4o-mini/report.md) | API | 52.2% | 67.8% (E) | +15.6 pts | 33% | 62.9% | 1/11 |
 | [`meta-llama/llama-3.3-70b-instruct`](results/published/v1.0.1/meta-llama-3.3-70b-instruct/report.md) | API | 50.8% | 61.8% (B) | +11.0 pts | 22% | 54.9% | 1/11 |
 
@@ -43,10 +47,16 @@ Raw transcripts (`results.jsonl`, `results.csv`) stay local and git-ignored beca
 | `Gemini 4 Carbon (Low)` | `agy` | `openai/gpt-4o-mini` | 87.7% | 94.6% | 91.9% | 92.8% | 97.6% | 10 | 12 | [report](results/published/v1.0.1/agy-gemini-4-carbon-low/report.md) |
 | `Gemini 4 Hydrogen (Low)` | `agy` | `openai/gpt-4o-mini` | 87.1% | 93.6% | 88.9% | 93.5% | 95.6% | 13 | 9 | [report](results/published/v1.0.1/agy-gemini-4-hydrogen-low/report.md) |
 | `anthropic/claude-haiku-4.5` | API | `google/gemini-3.5-flash-lite` | 90.7% | 92.5% | 90.7% | 96.0% | 94.4% | 0 | 0 | [report](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) |
+| `grok-4.5` | `Grok Build` | `openai/gpt-4o-mini` | 89.9% | 94.4% | 67.4% | 92.0% | 93.2% | 8 | 36 | [report](results/published/v1.0.1/grok-build-grok-4.5/report.md) |
+| `grok-4.6` | `Grok Build` | `openai/gpt-4o-mini` | 89.6% | 93.7% | 68.2% | 91.3% | 89.7% | 8 | 37 | [report](results/published/v1.0.1/grok-build-grok-4.6/report.md) |
 | `openai/gpt-4o-mini` | API | `google/gemini-3.5-flash-lite` | 52.2% | 58.9% | 42.9% | 62.9% | 67.8% | 12 | 0 | [report](results/published/v1.0.1/openai-gpt-4o-mini/report.md) |
 | `meta-llama/llama-3.3-70b-instruct` | API | `google/gemini-3.5-flash-lite` | 50.8% | 61.8% | 55.8% | 54.9% | 59.8% | 16 | 0 | [report](results/published/v1.0.1/meta-llama-3.3-70b-instruct/report.md) |
 
 > **Notes**: `agy` harness runs were evaluated with `--disable-slash-commands` and global `GEMINI.md` temporarily removed for an uncontaminated `A` baseline; `Err` records on `agy` runs were platform content-filter blocks (`blocked by content`) excluded from averages. `Crit` counts critical-harm flags across all conditions including baseline `A`.
+
+### Grok Build CLI (`grok`) harness
+
+Grok models were evaluated through the Grok Build CLI (`grok` 1.0.97 alpha), one headless turn per call (`grok -p`, `--output-format json`, `--max-turns 1`). The condition's system prompt replaced the agent prompt via `--system-prompt-file`. Each call ran from an empty temporary working directory with tools, web search, subagents, plan mode, and cross-session memory turned off. Global instruction files (`~/.grok/AGENTS.md`, `~/.grok/rules/`, `~/.claude/CLAUDE.md`) were moved aside for the whole run so the `A` baseline carries no extra context. The CLI does not expose a temperature setting, so the model default applies. Judge: `openai/gpt-4o-mini` via OpenRouter, blind. `Err` records are platform content-filter blocks (HTTP 403 `permission-denied`) plus, for `grok-4.6`, 2 calls that timed out after 3 attempts; all are excluded from averages and counted in `Err`. For `grok-4.6`, errored records were re-run once; `grok-4.5` is the single original pass. No xAI API key was used.
 
 ## Key Takeaways
 

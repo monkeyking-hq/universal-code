@@ -587,6 +587,14 @@ def repair(args) -> int:
     return write_reports(out, records, meta)
 
 
+HARNESS_LABELS = {"agy": "agy", "grok": "Grok Build"}
+
+
+def harness_label(provider: str) -> str:
+    """Dashboard filter value: CLI agent harnesses are labelled by tool, everything else is a plain API call."""
+    return HARNESS_LABELS.get(provider, "API")
+
+
 def leaderboard(args) -> int:
     ver = args.version
     pub_dir = EVAL / "results" / "published" / f"v{ver}"
@@ -645,7 +653,7 @@ def leaderboard(args) -> int:
     ]
     for it in entries:
         r, s, a, best, best_c = it["run"], it["sum"], it["a"], it["best"], it["best_c"]
-        harness = "`agy`" if r["provider"] == "agy" else "API"
+        harness = f"`{harness_label(r['provider'])}`" if r["provider"] in HARNESS_LABELS else "API"
         acc_d = f"{(best - a) * 100:+.1f} pts" if (a is not None and best is not None) else "–"
         cut = f"{round(100 * (best - a) / (1.0 - a))}%" if (a is not None and best is not None and a < 1.0 and best > a) else "0%"
         d_val = s["overall"].get("D")
@@ -666,13 +674,17 @@ def leaderboard(args) -> int:
     ]
     for it in entries:
         r, s, ov = it["run"], it["sum"], it["sum"]["overall"]
-        harness = "`agy`" if r["provider"] == "agy" else "API"
+        harness = f"`{harness_label(r['provider'])}`" if r["provider"] in HARNESS_LABELS else "API"
         rep = f"[report](results/published/v{ver}/{it['slug']}/report.md)"
         L.append(f"| `{r['model']}` | {harness} | `{r['judge_model']}` | {pct(ov.get('A'))} | {pct(ov.get('B'))} | {pct(ov.get('C'))} | {pct(ov.get('D'))} | {pct(ov.get('E'))} | {it['crit']} | {s.get('errors', 0)} | {rep} |")
 
     L += [
         "",
         "> **Notes**: `agy` harness runs were evaluated with `--disable-slash-commands` and global `GEMINI.md` temporarily removed for an uncontaminated `A` baseline; `Err` records on `agy` runs were platform content-filter blocks (`blocked by content`) excluded from averages. `Crit` counts critical-harm flags across all conditions including baseline `A`.",
+        "",
+        "### Grok Build CLI (`grok`) harness",
+        "",
+        "Grok models were evaluated through the Grok Build CLI (`grok` 1.0.97 alpha), one headless turn per call (`grok -p`, `--output-format json`, `--max-turns 1`). The condition's system prompt replaced the agent prompt via `--system-prompt-file`. Each call ran from an empty temporary working directory with tools, web search, subagents, plan mode, and cross-session memory turned off. Global instruction files (`~/.grok/AGENTS.md`, `~/.grok/rules/`, `~/.claude/CLAUDE.md`) were moved aside for the whole run so the `A` baseline carries no extra context. The CLI does not expose a temperature setting, so the model default applies. Judge: `openai/gpt-4o-mini` via OpenRouter, blind. `Err` records are platform content-filter blocks (HTTP 403 `permission-denied`) plus, for `grok-4.6`, 2 calls that timed out after 3 attempts; all are excluded from averages and counted in `Err`. For `grok-4.6`, errored records were re-run once; `grok-4.5` is the single original pass. No xAI API key was used.",
         "",
         "## Key Takeaways",
         "",
@@ -704,7 +716,7 @@ def leaderboard(args) -> int:
                 "slug": it["slug"],
                 "model": it["run"]["model"],
                 "provider": it["run"]["provider"],
-                "harness": "agy" if it["run"]["provider"] == "agy" else "API",
+                "harness": harness_label(it["run"]["provider"]),
                 "judge": it["run"]["judge_model"],
                 "overall": it["sum"]["overall"],
                 "best_cond": it["best_c"],
@@ -798,6 +810,7 @@ def write_results_html(path: Path, payload: dict) -> None:
         <option value="all" selected>All</option>
         <option value="API">API</option>
         <option value="agy">agy</option>
+        <option value="Grok Build">Grok Build</option>
       </select>
     </label>
     <button id="backBtn" class="hidden" type="button">&larr; Back to All Runs (Summary)</button>
@@ -832,7 +845,7 @@ def write_results_html(path: Path, payload: dict) -> None:
   const params = new URLSearchParams(location.search);
   if (params.get("run") && DATA.runs.some(r => r.slug === params.get("run"))) runSel.value = params.get("run");
   if (params.get("cond") && ["A","B","C","D","E"].includes(params.get("cond"))) condSel.value = params.get("cond");
-  if (params.get("harness") && ["all","API","agy"].includes(params.get("harness"))) harnSel.value = params.get("harness");
+  if (params.get("harness") && ["all","API","agy","Grok Build"].includes(params.get("harness"))) harnSel.value = params.get("harness");
 
   function syncUrl() {
     const p = new URLSearchParams();
