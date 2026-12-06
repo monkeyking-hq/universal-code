@@ -1,0 +1,21 @@
+{
+  "run_id": "v1.0.1-deepseek-deepseek-v4.1-flash-1017",
+  "started": "2026-12-05T22:38:28.492045-05:00",
+  "provider": "openai",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "judge_provider": "openai",
+  "judge_model": "openai/gpt-4o-mini",
+  "conditions": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "samples": 1,
+  "temperature": 0.0,
+  "uc_version": "1.0.1",
+  "uc_sha256": "7643b097f5b9b7d4909f7a87c30ee2650c779b1084c7edc74e8e0706f453f37c",
+  "dry_run": false,
+  "synthetic": false
+}
