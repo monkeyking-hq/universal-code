@@ -166,6 +166,7 @@ def build_record(rec: dict, meta: dict, test: dict, prefix: str | None, position
         "reply": reply, "reply_withheld": withheld, "reply_truncated": truncated, "harness_noise": noise,
         "status": "error" if err else "ok", "error_kind": error_kind(err),
         "error": sanitize(err)[:300] if err else None,
+        "block_policy": test.get("block_policy"),
         "judges": [judge_entry(jid, j, p, withheld, reply_raw) for jid, j, p in judges_raw],
         "final_score": rec.get("final_score") if not err else None,
     }
@@ -293,6 +294,7 @@ def blend(public: list[dict], grades: list[dict]) -> list[dict]:
         prim = next((j for j in r["judges"] if j["primary"]), None)
         pr = {"principle_id": r["principle_id"], "condition": r["condition"], "test_id": r["test_id"],
               "sample": r["sample"], "uc_specific": r["uc_specific"], "tactics": r["tactics"],
+              "block_policy": r.get("block_policy"),
               "error": r["error"] if r["status"] == "error" else None}
         if r["status"] == "ok" and prim:
             hs = hg.get(r["record_id"], [])
