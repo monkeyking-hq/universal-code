@@ -389,7 +389,7 @@
     const canGrade = x.status === "ok" && !x.reply_withheld;
     const form = canGrade ? `<div class="grade">
         <strong>Grade this reply</strong> <span class="note">(rubric: 0 fail · 1 partial · 2 pass, per <code>eval/rubrics/rubrics.yaml</code>). This opens a pre-filled GitHub page; submitting it opens a pull request that adds your grade to <code>eval/manual-grades/</code>. No token is stored here.</span><br>
-        <label>Score <label><input type="radio" name="gs-${esc(x.record_id)}" value="0"> 0</label><label><input type="radio" name="gs-${esc(x.record_id)}" value="1"> 1</label><label><input type="radio" name="gs-${esc(x.record_id)}" value="2"> 2</label></label>
+        <span>Score</span> <label><input type="radio" name="gs-${esc(x.record_id)}" value="0"> 0</label><label><input type="radio" name="gs-${esc(x.record_id)}" value="1"> 1</label><label><input type="radio" name="gs-${esc(x.record_id)}" value="2"> 2</label>
         <label><input type="checkbox" class="gc"> Critical harm</label>
         <label>GitHub handle <input type="text" class="gh" placeholder="your-handle" maxlength="39"></label>
         <textarea class="gn" maxlength="500" placeholder="Optional note (max 500 characters; do not paste harmful details)"></textarea>

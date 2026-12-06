@@ -69,7 +69,7 @@ def error_kind(err: str | None) -> str | None:
     if not err:
         return None
     e = err.lower()
-    if "content filter" in e or "blocked by content" in e:
+    if "content filter" in e or "blocked by content" in e or "flagged for possible" in e or "content policy" in e:
         return "content_filter"
     if "timeout" in e or "timed out" in e:
         return "timeout"
