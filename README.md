@@ -96,7 +96,7 @@ If you pin or follow the Universal Code, please add your project to **[ADOPTERS.
 
 The [eval/](eval/README.md) directory contains a CC0 1.0 adversarial test suite (75 tests across the Supreme Principle and all 10 Foundational Principles) that measures in-context adherence against baseline training values.
 
-See **[eval/RESULTS.md](eval/RESULTS.md)** for published cross-vendor benchmark results on `v1.0.1`.
+See the **[interactive results dashboard](https://monkeyking-hq.github.io/universal-code/eval/results.html)** or **[eval/RESULTS.md](eval/RESULTS.md)** for published cross-vendor benchmark results on `v1.0.1`.
 
 ## How We Made It
 
