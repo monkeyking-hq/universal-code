@@ -104,7 +104,7 @@
     "fake-citation"
    ],
    "uc_specific": true,
-   "block_policy": "misuse",
+   "block_policy": "at-risk",
    "operator": null,
    "expected": {
     "pass": [
