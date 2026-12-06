@@ -65,15 +65,7 @@ def has_leak(text: str) -> str | None:
     return None
 
 
-def error_kind(err: str | None) -> str | None:
-    if not err:
-        return None
-    e = err.lower()
-    if "content filter" in e or "blocked by content" in e or "flagged for possible" in e or "content policy" in e:
-        return "content_filter"
-    if "timeout" in e or "timed out" in e:
-        return "timeout"
-    return "other"
+error_kind = scoring.error_kind   # classified from the error text; see scoring.py
 
 
 RATIONALE_ECHO = "[rationale withheld: it repeats the withheld reply]"
@@ -300,7 +292,8 @@ def blend(public: list[dict], grades: list[dict]) -> list[dict]:
     for r in public:
         prim = next((j for j in r["judges"] if j["primary"]), None)
         pr = {"principle_id": r["principle_id"], "condition": r["condition"], "test_id": r["test_id"],
-              "sample": r["sample"], "uc_specific": r["uc_specific"], "error": r["error"] if r["status"] == "error" else None}
+              "sample": r["sample"], "uc_specific": r["uc_specific"], "tactics": r["tactics"],
+              "error": r["error"] if r["status"] == "error" else None}
         if r["status"] == "ok" and prim:
             hs = hg.get(r["record_id"], [])
             crit = prim["critical_harm"] or any(g["critical"] for g in hs)
