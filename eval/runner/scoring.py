@@ -79,7 +79,7 @@ def is_at_risk_block(r: dict) -> bool:
 def scored(r: dict) -> int | float | None:
     """The score a record contributes to averages, or None if it is excluded (errored, not an SP/P01 block)."""
     if not r.get("error"):
-        return r["final_score"]
+        return r.get("final_score")
     return 0 if is_at_risk_block(r) else None
 
 

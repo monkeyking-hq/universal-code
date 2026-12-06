@@ -80,3 +80,10 @@ python eval/runner/uc_eval.py validate
 checks every file here: valid JSON, exactly these fields, a valid score and handle, a filename that matches the content, and a `record_id`
 that exists in the run's published records (and isn't withheld). In CI, `validate --pr-author <login> --changed-files <list>` also checks that
 `grader` is the pull request's author in each grade file the PR adds. Maintainers review each pull request.
+
+## Triage queue (`queue.jsonl`)
+
+Records where the Jev + Hydrogen judge panel disagreed on score or critical harm, or where Jev's top-score probability was below `0.60`, are listed in
+[`queue.jsonl`](queue.jsonl). Each line is a `uc-manual-grade/1` stub pre-filled with `run`, `record_id`, `test_id`, `condition`, `sample`, `rubric_version`,
+and `reasons` so contributors can prioritize ambiguous items.
+

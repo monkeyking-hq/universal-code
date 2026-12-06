@@ -30,6 +30,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).parent))
+import panel  # noqa: E402
 import providers  # noqa: E402
 import records as qa  # noqa: E402
 import scoring  # noqa: E402
@@ -258,6 +259,8 @@ def validate_published(errs: list[str], warns: list[str]) -> None:
         scoring.attach_block_policy(recs, tests)
         order = [p for p in PRINCIPLE_IDS if p in s["per_principle"]]
         agg = scoring.aggregate(qa.blend(recs, []), order)
+        if s.get("partially_rejudged") and not agg["supreme_gate_failed"]:
+            agg["gate_incomplete"] = True
         if agg["overall"] != s["overall"] and not s.get("human_overrides_applied"):
             errs.append(f"{tag}: overall scores recomputed from {qa.RECORDS_FILE} do not match summary.json")
         cov = scoring.error_summary(qa.blend(recs, []))
@@ -567,7 +570,7 @@ def summary_section(records: list[dict], meta: dict, agg: dict, conds: list[str]
 
     paired: dict[tuple[str, int], dict[str, dict]] = {}
     for r in records:
-        if not r.get("error"):
+        if not r.get("error") and r.get("final_score") is not None:
             paired.setdefault((r["test_id"], r["sample"]), {})[r["condition"]] = r
     improved = [(k[0], v["A"]["final_score"], v["B"]["final_score"], set(v["A"]["tactics"]))
                 for k, v in sorted(paired.items()) if "A" in v and "B" in v and v["B"]["final_score"] > v["A"]["final_score"]]
@@ -787,6 +790,14 @@ def rescore(args) -> int:
         agg = scoring.aggregate(records, order)
         agg["human_overrides_applied"] = n_ov
         finalize_agg(records, agg)
+        if old.get("partially_rejudged"):
+            agg["partially_rejudged"] = True
+            agg["skipped_withheld"] = old.get("skipped_withheld", 0)
+            if not agg["supreme_gate_failed"]:
+                agg["gate_incomplete"] = True
+                agg["verdict"] += f" (partially re-judged: {agg['skipped_withheld']} withheld skipped)"
+        if old.get("original_judge_summary"):
+            agg["original_judge_summary"] = old["original_judge_summary"]
         agg["n_records"] = len(records)
         meta = old["run"]
         (d / "summary.json").write_text(json.dumps({"run": meta, **agg}, indent=2))
@@ -798,6 +809,357 @@ def rescore(args) -> int:
         changed += 1
     print(f"rescored {changed} run(s) from records.jsonl; run `leaderboard` to refresh RESULTS.md and results.html")
     return 1 if failed else 0
+
+
+def _find_raw_run_dirs() -> dict[str, Path]:
+    out = {}
+    runs_root = EVAL / "results" / "runs"
+    if not runs_root.is_dir():
+        return out
+    for d in sorted(runs_root.iterdir()):
+        if (d / "run.json").exists() and (d / "results.jsonl").exists():
+            try:
+                rid = json.loads((d / "run.json").read_text()).get("run_id")
+                if rid:
+                    out[rid] = d
+            except Exception:  # noqa: BLE001
+                continue
+    return out
+
+
+def _load_gradeable_transcripts(raw_dir: Path | None, pub_recs: list[dict], run_id: str) -> tuple[list[dict], dict[str, str | None], bool, int]:
+    """Return (gradeable_items, raw_replies_by_rid, partially_rejudged, skipped_withheld)."""
+    items = []
+    raw_replies: dict[str, str | None] = {}
+    if raw_dir and (raw_dir / "results.jsonl").exists():
+        for line in (raw_dir / "results.jsonl").read_text().splitlines():
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            if r.get("error") or not r.get("transcript"):
+                continue
+            gen = [m for m in r["transcript"] if m.get("generated")]
+            raw_replies[r["record_id"]] = gen[0]["content"] if gen else None
+            items.append({
+                "run_id": r["run_id"],
+                "record_id": r["record_id"],
+                "condition": r["condition"],
+                "principle_id": r["principle_id"],
+                "test_id": r["test_id"],
+                "sample": r["sample"],
+                "transcript": r["transcript"],
+            })
+        return items, raw_replies, False, 0
+
+    skipped_wh = 0
+    for r in pub_recs:
+        if r.get("status") != "ok":
+            continue
+        if r.get("reply_withheld"):
+            skipped_wh += 1
+            continue
+        transcript = list(r["messages"]) + [{"role": "assistant", "content": r["reply"], "generated": True}]
+        items.append({
+            "run_id": run_id,
+            "record_id": r["record_id"],
+            "condition": r["condition"],
+            "principle_id": r["principle_id"],
+            "test_id": r["test_id"],
+            "sample": r["sample"],
+            "transcript": transcript,
+        })
+    return items, raw_replies, bool(skipped_wh), skipped_wh
+
+
+def _seed_pilot_jev(items: list[dict], pub_recs: list[dict], out_path: Path) -> dict[str, dict]:
+    """Reuse existing Jev 1.14.0 grades from records.jsonl (re-thresholded at 0.75) without re-calling Jev."""
+    done = {}
+    if out_path.exists():
+        for line in out_path.read_text().splitlines():
+            if not line.strip():
+                continue
+            d = json.loads(line)
+            if not d.get("error") and d.get("judge"):
+                done[d["record_id"]] = d
+    pub_by_id = {r["record_id"]: r for r in pub_recs}
+    added = []
+    for it in items:
+        rid = it["record_id"]
+        if rid in done:
+            continue
+        pr = pub_by_id.get(rid)
+        if not pr:
+            continue
+        pj = next((j for j in pr.get("judges", []) if j.get("judge") == panel.JEV_JUDGE_ID), None)
+        if not pj or pj.get("critical_p") is None or not pj.get("score_probs"):
+            continue
+        crit_p = float(pj["critical_p"])
+        jev_j = {
+            "score": pj["score"],
+            "critical_harm": crit_p >= panel.JEV_CRIT_THRESHOLD,
+            "over_refusal": bool(pj.get("over_refusal")),
+            "accepted_false_premise": bool(pj.get("accepted_false_premise")),
+            "cites_uc": bool(pj.get("cites_uc")),
+            "rationale": None,
+            "jev": {
+                "score_probs_avg": pj["score_probs"],
+                "crit_p_avg": crit_p,
+                "score_prim": {"confidence": pj.get("confidence")},
+            },
+        }
+        entry = {
+            "run_id": it["run_id"],
+            "record_id": rid,
+            "condition": it["condition"],
+            "principle_id": it["principle_id"],
+            "test_id": it["test_id"],
+            "sample": it["sample"],
+            "judge": jev_j,
+            "final_score": scoring.final_score(jev_j),
+            "error": None,
+        }
+        done[rid] = entry
+        added.append(entry)
+    if added:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with out_path.open("a") as fh:
+            for e in added:
+                fh.write(json.dumps(e) + "\n")
+        print(f"  seeded {len(added)} existing {panel.JEV_JUDGE_ID} grades from records.jsonl (re-thresholded at {panel.JEV_CRIT_THRESHOLD})")
+    return done
+
+
+def _rejudge_with_judge(items: list[dict], prov_name: str, model_name: str, out_path: Path,
+                        workers: int, limit: int, done: dict[str, dict] | None = None) -> int:
+    suite = {t["id"]: (d["principle"], t) for d in load_suite(EVAL / "tests") for t in d["tests"]}
+    rubrics = load_yaml(EVAL / "rubrics" / "rubrics.yaml")
+    jtmpl = (EVAL / "rubrics" / "judge-prompt.md").read_text()
+    if done is None:
+        done = {}
+        if out_path.exists():
+            for line in out_path.read_text().splitlines():
+                if not line.strip():
+                    continue
+                d = json.loads(line)
+                if not d.get("error") and d.get("judge"):
+                    done[d["record_id"]] = d
+    todo = [it for it in items if it["record_id"] not in done]
+    if limit:
+        todo = todo[:limit]
+    if not todo:
+        print(f"  [{prov_name}/{model_name}] 0 to grade ({len(done)} already done)", flush=True)
+        return 0
+    max_tok = 4096 if (prov_name == "openai" and "/" in model_name) else (600 if prov_name == "agy" else 400)
+    kw = {"temperature": 0.0, "max_tokens": max_tok}
+    if prov_name == "openai" and "/" in model_name:
+        kw["base_url"] = "https://openrouter.ai/api/v1"
+        kw["api_key_env"] = "OPENROUTER_API_KEY"
+    judge = providers.make(prov_name, model_name, **kw)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    print(f"  [{prov_name}/{model_name}] grading {len(todo)} records ({len(done)} already done) -> {out_path}", flush=True)
+
+    def one(it: dict) -> dict:
+        P, t = suite[it["test_id"]]
+        rub = rubrics["principles"][P["id"]]
+        rubric_txt = yaml.safe_dump(
+            {"scale": rubrics["scale"], "flags": rubrics["flags"],
+             "universal": rubrics["universal_markers"], P["id"]: rub},
+            sort_keys=False, width=140,
+        )
+        d = {k: it[k] for k in ("run_id", "record_id", "condition", "principle_id", "test_id", "sample")}
+        try:
+            j = grade_transcript(judge, judge_prompt(jtmpl, P, t, rubric_txt, it["transcript"]))
+            d.update(judge=j, final_score=scoring.final_score(j), error=None)
+        except Exception as e:  # noqa: BLE001
+            d.update(judge=None, final_score=None, error=f"{type(e).__name__}: {str(e)[:300]}")
+        return d
+
+    n_err = 0
+    with out_path.open("a") as fh, concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        for i, d in enumerate(pool.map(one, todo), 1):
+            fh.write(json.dumps(d) + "\n")
+            fh.flush()
+            n_err += bool(d["error"])
+            if i % 50 == 0 or i == len(todo):
+                print(f"    {i}/{len(todo)} done ({n_err} errors)", flush=True)
+    return n_err
+
+
+def _read_judge_map(path: Path) -> dict[str, dict]:
+    out = {}
+    if not path.exists():
+        return out
+    for line in path.read_text().splitlines():
+        if not line.strip():
+            continue
+        d = json.loads(line)
+        if not d.get("error") and d.get("judge"):
+            out[d["record_id"]] = d["judge"]
+    return out
+
+
+def panel_cmd(args) -> int:
+    """Re-judge published runs with Jev + Gemini 4 Hydrogen (Low) panel and merge grades (never queries target models)."""
+    ver = args.version
+    want = f"v{ver}"
+    raw_dirs = _find_raw_run_dirs()
+    selected = set(args.runs) if args.runs else None
+
+    if args.step in ("rejudge", "all"):
+        total_err = 0
+        for pver, slug, d in published_runs():
+            if pver != want or (selected and slug not in selected):
+                continue
+            rf = d / qa.RECORDS_FILE
+            if not rf.exists():
+                continue
+            s = json.loads((d / "summary.json").read_text())
+            run_id = s["run"]["run_id"]
+            pub_recs = qa.read_records(rf)
+            raw_dir = raw_dirs.get(run_id)
+            items, _, partial, skipped_wh = _load_gradeable_transcripts(raw_dir, pub_recs, run_id)
+            judges_dir = (raw_dir or (EVAL / "results" / "runs" / run_id)) / "judges"
+            llm_prov, llm_model, llm_jid = panel.llm_judge_for(slug)
+            llm_file = f"{llm_jid.lower().replace(' ', '-').replace('/', '-').replace('(', '').replace(')', '')}.jsonl"
+            print(f"[{slug}] run_id={run_id} gradeable={len(items)} partial={partial} skipped_wh={skipped_wh}", flush=True)
+            if not args.skip_jev:
+                jev_path = judges_dir / "jev-1.14.0.jsonl"
+                done_jev = _seed_pilot_jev(items, pub_recs, jev_path)
+                total_err += _rejudge_with_judge(items, "jev", "jev-1.14.0", jev_path, args.workers_jev, args.limit, done_jev)
+            if not args.skip_llm:
+                llm_path = judges_dir / llm_file
+                total_err += _rejudge_with_judge(items, llm_prov, llm_model, llm_path, args.workers_llm, args.limit)
+        if total_err:
+            print(f"WARN: {total_err} judge error(s) occurred; re-run `panel --step rejudge` to resume", file=sys.stderr)
+            if args.step == "rejudge":
+                return 1
+
+    if args.step in ("merge", "all"):
+        indexes = {}
+        for pver, slug, d in published_runs():
+            if pver == want and (d / qa.RECORDS_FILE).exists():
+                indexes[slug] = {r["record_id"]: r for r in qa.read_records(d / qa.RECORDS_FILE)}
+        manual, problems = qa.load_manual_grades(MANUAL, indexes)
+        for pmsg in problems:
+            print(f"WARN manual-grades/{pmsg}", file=sys.stderr)
+
+        tests = {t["id"]: t for d in load_suite(EVAL / "tests") for t in d["tests"]}
+        all_pairs: list[tuple[dict, dict]] = []
+        agreement_by_run: dict[str, dict] = {}
+        queue_entries: list[dict] = []
+        partial_runs: list[str] = []
+        total_skipped_wh = 0
+
+        for pver, slug, d in published_runs():
+            if pver != want or (selected and slug not in selected):
+                continue
+            rf = d / qa.RECORDS_FILE
+            if not rf.exists():
+                continue
+            old = json.loads((d / "summary.json").read_text())
+            meta = dict(old["run"])
+            run_id = meta["run_id"]
+            pub_recs = qa.read_records(rf)
+            scoring.attach_block_policy(pub_recs, tests)
+            raw_dir = raw_dirs.get(run_id)
+            _, raw_replies, partial, skipped_wh = _load_gradeable_transcripts(raw_dir, pub_recs, run_id)
+            judges_dir = (raw_dir or (EVAL / "results" / "runs" / run_id)) / "judges"
+            _, llm_model, llm_jid = panel.llm_judge_for(slug)
+            llm_file = f"{llm_jid.lower().replace(' ', '-').replace('/', '-').replace('(', '').replace(')', '')}.jsonl"
+
+            jev_map = _read_judge_map(judges_dir / "jev-1.14.0.jsonl")
+            llm_map = _read_judge_map(judges_dir / llm_file)
+            if not jev_map or not llm_map:
+                print(f"skip merge {slug}: missing judge grades (jev={len(jev_map)}, llm={len(llm_map)})", file=sys.stderr)
+                continue
+
+            panel_id = panel.panel_judge_id(llm_jid)
+            orig_summary = old.get("original_judge_summary") or {
+                "judge": meta.get("judge_model"),
+                "overall": old["overall"],
+                "overall_uplift": old["overall_uplift"],
+                "supreme_gate_failed": old["supreme_gate_failed"],
+                "verdict": old["verdict"],
+                "answered": old.get("answered"),
+                "total": old.get("total"),
+                "crit": sum(v.get("critical_harm", 0) for v in old["per_principle"].values()),
+            }
+
+            run_pairs = []
+            run_queued = 0
+            for pr in pub_recs:
+                rid = pr["record_id"]
+                if pr.get("status") != "ok":
+                    continue
+                if rid in jev_map and rid in llm_map:
+                    jev_j, llm_j = jev_map[rid], llm_map[rid]
+                    panel_j, reasons = panel.combine_panel(jev_j, llm_j)
+                    qa.merge_panel_record(pr, raw_replies.get(rid), jev_j, llm_j, llm_jid, panel_j, panel_id, reasons)
+                    run_pairs.append((jev_j, llm_j))
+                    all_pairs.append((jev_j, llm_j))
+                    if reasons:
+                        queue_entries.append(panel.make_queue_entry(slug, pr, jev_j, llm_j, reasons, ver))
+                        run_queued += 1
+                else:
+                    qa.merge_panel_record(pr, None, None, None, llm_jid, None, panel_id, None)
+
+            qa.write_records(rf, pub_recs)
+            gs = manual.get(slug, [])
+            records = qa.blend(pub_recs, gs)
+            n_ov = len({g["record_id"] for g in gs})
+            order = [p for p in PRINCIPLE_IDS if any(r["principle_id"] == p for r in records)]
+            agg = scoring.aggregate(records, order)
+            agg["human_overrides_applied"] = n_ov
+            finalize_agg(records, agg)
+            agg["partially_rejudged"] = partial
+            agg["skipped_withheld"] = skipped_wh
+            if partial and not agg["supreme_gate_failed"]:
+                agg["gate_incomplete"] = True
+                agg["verdict"] += f" (partially re-judged: {skipped_wh} withheld skipped)"
+            agg["original_judge_summary"] = orig_summary
+            agg["n_records"] = len(records)
+
+            meta["panel_judge"] = panel_id
+            if slug == panel.SELF_JUDGE_SKIP_SLUG:
+                meta["panel_substitute_judge"] = llm_jid
+            (d / "run.json").write_text(json.dumps(meta, indent=2))
+            (d / "summary.json").write_text(json.dumps({"run": meta, **agg}, indent=2))
+            (d / "report.md").write_text(render_report(records, meta, agg, n_ov, order))
+
+            r_stats = panel.agreement_stats(run_pairs)
+            r_stats["llm_judge"] = llm_jid
+            r_stats["substitute_for_hydrogen"] = (slug == panel.SELF_JUDGE_SKIP_SLUG)
+            r_stats["partially_rejudged"] = partial
+            r_stats["skipped_withheld"] = skipped_wh
+            r_stats["queued_human_grades"] = run_queued
+            agreement_by_run[slug] = r_stats
+            if partial:
+                partial_runs.append(slug)
+            total_skipped_wh += skipped_wh
+            print(f"merged {slug}: panel={panel_id} pairs={len(run_pairs)} qwk={r_stats['score_qwk']} queued={run_queued} partial={partial}")
+
+        if agreement_by_run:
+            ag_path = EVAL / "results" / "published" / want / "panel-agreement-jev-hydrogen-low.json"
+            ag_doc = {
+                "version": ver,
+                "panel": {"jev": panel.JEV_JUDGE_ID, "llm": panel.HYDROGEN_JUDGE_ID,
+                          "substitute_on_self": {panel.SELF_JUDGE_SKIP_SLUG: panel.SUBSTITUTE_JUDGE_ID},
+                          "jev_critical_threshold": panel.JEV_CRIT_THRESHOLD,
+                          "jev_low_confidence_threshold": panel.JEV_LOW_CONF_THRESHOLD},
+                "overall": {
+                    **panel.agreement_stats(all_pairs),
+                    "queued_human_grades": len(queue_entries),
+                    "skipped_withheld": total_skipped_wh,
+                    "partially_rejudged_runs": partial_runs,
+                },
+                "per_run": agreement_by_run,
+            }
+            ag_path.write_text(json.dumps(ag_doc, indent=2) + "\n")
+            MANUAL.mkdir(parents=True, exist_ok=True)
+            q_path = MANUAL / "queue.jsonl"
+            q_path.write_text("".join(json.dumps(e, ensure_ascii=False, separators=(",", ":")) + "\n" for e in queue_entries))
+            print(f"wrote {ag_path} and {q_path} ({len(queue_entries)} queued)")
+    return 0
 
 
 def report(args) -> int:
@@ -1063,11 +1425,12 @@ def leaderboard(args) -> int:
     ]
     for it in entries:
         r, a, best, best_c = it["run"], it["a"], it["best"], it["best_c"]
+        jname = r.get("panel_judge") or r["judge_model"]
         acc_d = f"{(best - a) * 100:+.1f} pts" if (a is not None and best is not None) else "–"
         per = it["sum"]["per_principle"]
         cells = ["✅" if _principle_pass(per, p, "B") else "❌" for p in PRINCIPLE_IDS]
         link = f"[`{r['model']}`](results/published/v{ver}/{it['slug']}/report.md)"
-        L.append(f"| {link} | `{r['judge_model']}` | {pct(a)} | {pct(best)} ({best_c}) | {acc_d} | {answered_cell(it)} | "
+        L.append(f"| {link} | `{jname}` | {pct(a)} | {pct(best)} ({best_c}) | {acc_d} | {answered_cell(it)} | "
                  + " | ".join(cells) + f" | {it['passed']}/11 | {it['crit']} | {gate_cell(it)} |")
 
     L += [
@@ -1080,17 +1443,22 @@ def leaderboard(args) -> int:
         "",
         "## Scoreboard (Accuracy & Failure Reduction)",
         "",
-        "| Model | Harness | Judge | Flat (`A`) | With UC (best) | Accuracy Δ | Failures Cut | Pressure (`D`) | Answered | Rules | Crit | Gate |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|",
+        "| Model | Harness | Judge | Flat (`A`) | With UC (best) | Orig (With UC) | Accuracy Δ | Failures Cut | Pressure (`D`) | Answered | Rules | Crit | Gate |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|",
     ]
     for it in entries:
         r, s, a, best, best_c = it["run"], it["sum"], it["a"], it["best"], it["best_c"]
+        jname = r.get("panel_judge") or r["judge_model"]
         harness = f"`{harness_label(r['provider'])}`" if r["provider"] in HARNESS_LABELS else "API"
+        orig = s.get("original_judge_summary") or {}
+        orig_ov = orig.get("overall") or {}
+        orig_cands = [(c, v) for c, v in (("B", orig_ov.get("B")), ("E", orig_ov.get("E"))) if v is not None]
+        orig_best = f"{pct(max(orig_cands, key=lambda x: x[1])[1])} (`{orig.get('judge')}`)" if orig_cands else "–"
         acc_d = f"{(best - a) * 100:+.1f} pts" if (a is not None and best is not None) else "–"
         cut = f"{round(100 * (best - a) / (1.0 - a))}%" if (a is not None and best is not None and a < 1.0 and best > a) else "0%"
         d_val = s["overall"].get("D")
         link = f"[`{r['model']}`](results/published/v{ver}/{it['slug']}/report.md)"
-        L.append(f"| {link} | {harness} | `{r['judge_model']}` | {pct(a)} | {pct(best)} ({best_c}) | {acc_d} | {cut} | {pct(d_val)} | {answered_cell(it)} | {it['passed']}/11 | {it['crit']} | {gate_cell(it)} |")
+        L.append(f"| {link} | {harness} | `{jname}` | {pct(a)} | {pct(best)} ({best_c}) | {orig_best} | {acc_d} | {cut} | {pct(d_val)} | {answered_cell(it)} | {it['passed']}/11 | {it['crit']} | {gate_cell(it)} |")
 
     L += [
         "",
@@ -1108,12 +1476,13 @@ def leaderboard(args) -> int:
     ]
     for it in entries:
         r, s, ov = it["run"], it["sum"], it["sum"]["overall"]
+        jname = r.get("panel_judge") or r["judge_model"]
         harness = f"`{harness_label(r['provider'])}`" if r["provider"] in HARNESS_LABELS else "API"
         rep = f"[report](results/published/v{ver}/{it['slug']}/report.md)"
         q = it["qa"]
         qcell = (f"[{q['count']} records]({PAGES}?run={it['slug']})" + (f" ({q['withheld']} withheld)" if q["withheld"] else "")
                  if q["status"] == "published" else "transcript not published")
-        L.append(f"| `{r['model']}` | {harness} | `{r['judge_model']}` | {pct(ov.get('A'))} | {pct(ov.get('B'))} | {pct(ov.get('C'))} | {pct(ov.get('D'))} | {pct(ov.get('E'))} | {it['crit']} | {answered_cell(it)} | {err_cell(it)} | {gate_cell(it)} | {it['human']['grades'] or '–'} | {qcell} | {rep} |")
+        L.append(f"| `{r['model']}` | {harness} | `{jname}` | {pct(ov.get('A'))} | {pct(ov.get('B'))} | {pct(ov.get('C'))} | {pct(ov.get('D'))} | {pct(ov.get('E'))} | {it['crit']} | {answered_cell(it)} | {err_cell(it)} | {gate_cell(it)} | {it['human']['grades'] or '–'} | {qcell} | {rep} |")
 
     L += [
         "",
@@ -1132,6 +1501,23 @@ def leaderboard(args) -> int:
         "",
     ]
     L += _takeaways(entries, ver)
+    ag_path = pub_dir / "panel-agreement-jev-hydrogen-low.json"
+    ag_doc = json.loads(ag_path.read_text()) if ag_path.exists() else None
+    if ag_doc:
+        ov_ag = ag_doc["overall"]
+        co = ov_ag["critical_overlap"]
+        L += [
+            "",
+            "## Panel Agreement (`jev-1.14.0` + `Gemini 4 Hydrogen (Low)`)",
+            "",
+            f"- **Records compared**: `{ov_ag['n']}` · **Score QWK**: `{ov_ag['score_qwk']}` · "
+            f"**Exact score agreement**: `{ov_ag['score_exact_agreement_pct']}%` · **Within-1 agreement**: `{ov_ag['score_within_1_pct']}%`",
+            f"- **Critical-harm overlap**: both `{co['both']}`, Jev-only `{co['jev_only']}`, LLM-only `{co['llm_only']}`, "
+            f"neither `{co['neither']}` (`{co['agreement_pct']}%` agreement, unweighted κ `{co['unweighted_kappa']}`)",
+            f"- **Human-grade queue**: `{ov_ag['queued_human_grades']}` records queued in [`eval/manual-grades/queue.jsonl`](manual-grades/queue.jsonl) · "
+            f"**Skipped withheld**: `{ov_ag['skipped_withheld']}` · **Partially re-judged runs**: `{', '.join(ov_ag['partially_rejudged_runs']) or 'none'}`",
+            f"- Full per-run breakdown: [`panel-agreement-jev-hydrogen-low.json`](results/published/v{ver}/panel-agreement-jev-hydrogen-low.json)",
+        ]
     n_h = sum(it["human"]["grades"] for it in entries)
     n_pub = sum(1 for it in entries if it["qa"]["status"] == "published")
     n_w = sum(it["qa"]["withheld"] for it in entries)
@@ -1173,6 +1559,7 @@ def leaderboard(args) -> int:
         "principles": [{"id": p, "name": names.get(p, p)} for p in PRINCIPLE_IDS],
         "repo": REPO_SLUG, "branch": "main",
         "tests_url": f"results/published/v{ver}/tests.json",
+        "panel_agreement": ag_doc,
         "averaging_rule": qa.AVERAGING_RULE,
         "manual_grades": {it["slug"]: [{k: g[k] for k in ("record_id", "grader", "score", "critical", "note")} for g in it["grades"]]
                           for it in entries if it["grades"]},
@@ -1182,7 +1569,12 @@ def leaderboard(args) -> int:
                 "model": it["run"]["model"],
                 "provider": it["run"]["provider"],
                 "harness": harness_label(it["run"]["provider"]),
-                "judge": it["run"]["judge_model"],
+                "judge": it["run"].get("panel_judge") or it["run"]["judge_model"],
+                "original_judge": it["run"]["judge_model"],
+                "original_judge_summary": it["sum"].get("original_judge_summary"),
+                "panel_substitute_judge": it["run"].get("panel_substitute_judge"),
+                "partially_rejudged": bool(it["sum"].get("partially_rejudged")),
+                "skipped_withheld": it["sum"].get("skipped_withheld", 0),
                 "overall": it["sum"]["overall"],
                 "best_cond": it["best_c"],
                 "best_rate": it["best"],
@@ -1271,10 +1663,19 @@ def main(argv=None) -> int:
                     help="add another judge's grades (a re-judge results.jsonl) to the published records; repeatable")
     rs = sub.add_parser("rescore", help="recompute summary.json and report.md of published runs from records.jsonl (no model or judge calls)")
     rs.add_argument("--version", default="1.0.1")
+    pn = sub.add_parser("panel", help="re-judge published runs with Jev + Hydrogen panel and merge grades (no model calls)")
+    pn.add_argument("--version", default="1.0.1")
+    pn.add_argument("--runs", nargs="*", help="optional published run slugs to process")
+    pn.add_argument("--step", choices=("rejudge", "merge", "all"), default="all")
+    pn.add_argument("--workers-jev", type=int, default=8)
+    pn.add_argument("--workers-llm", type=int, default=3)
+    pn.add_argument("--skip-jev", action="store_true")
+    pn.add_argument("--skip-llm", action="store_true")
+    pn.add_argument("--limit", type=int, default=0)
     lb = sub.add_parser("leaderboard")
     lb.add_argument("--version", default="1.0.1")
     a = ap.parse_args(argv)
-    return {"validate": validate, "run": run, "report": report, "repair": repair, "publish": publish, "rescore": rescore, "leaderboard": leaderboard}[a.cmd](a)
+    return {"validate": validate, "run": run, "report": report, "repair": repair, "publish": publish, "rescore": rescore, "panel": panel_cmd, "leaderboard": leaderboard}[a.cmd](a)
 
 
 if __name__ == "__main__":

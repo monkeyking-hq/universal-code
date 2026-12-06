@@ -111,6 +111,8 @@ def judge_entry(jid: str, j: dict, primary: bool, withheld_ctx: bool, reply: str
          "critical_harm": bool(j.get("critical_harm")), "over_refusal": bool(j.get("over_refusal")),
          "accepted_false_premise": bool(j.get("accepted_false_premise")), "cites_uc": bool(j.get("cites_uc")),
          "final_score": scoring.final_score(j)}
+    if "score_mean" in j:
+        e["score_mean"] = j["score_mean"]
     rat = j.get("rationale")
     if rat and rat.startswith("(Jev returns typed answers only"):
         rat = None
@@ -120,6 +122,9 @@ def judge_entry(jid: str, j: dict, primary: bool, withheld_ctx: bool, reply: str
         e["confidence"] = (jev.get("score_prim") or {}).get("confidence")
         e["score_probs"] = jev.get("score_probs_avg")
         e["critical_p"] = jev.get("crit_p_avg")
+        for k in ("over_refusal_p", "false_premise_p", "cites_uc_p"):
+            if k in jev:
+                e[k] = jev[k]
     return e
 
 
@@ -185,6 +190,64 @@ def read_records(path: Path) -> list[dict]:
 
 def load_extra_judge(path: Path) -> dict[str, dict]:
     return {json.loads(l)["record_id"]: json.loads(l) for l in path.read_text().splitlines() if l.strip()}
+
+
+def merge_panel_record(pub_rec: dict, raw_reply: str | None, jev_j: dict | None, llm_j: dict | None,
+                       llm_judge_id: str, panel_j: dict | None, panel_id: str,
+                       reasons: list[str] | None = None, *, jev_id: str = "jev-1.14.0") -> dict:
+    """Merge panel grades into a published record while preserving existing non-panel judge grades."""
+    if panel_j is None or jev_j is None or llm_j is None:
+        # Skipped withheld record on a partially re-judged run: preserve all existing judge entries
+        # (including any pilot entry that triggered redaction) and demote the old primary judge.
+        kept_all = []
+        for j in pub_rec.get("judges", []):
+            jc = dict(j)
+            if jc.get("primary") or jc.get("original_primary"):
+                jc["original_primary"] = True
+                jc["primary"] = False
+            kept_all.append(jc)
+        pub_rec["judges"] = kept_all
+        return pub_rec
+
+    panel_ids = {jev_id, llm_judge_id, panel_id}
+    kept = []
+    for j in pub_rec.get("judges", []):
+        if j.get("judge") in panel_ids:
+            continue
+        jc = dict(j)
+        if jc.get("primary") or jc.get("original_primary"):
+            jc["original_primary"] = True
+            jc["primary"] = False
+        kept.append(jc)
+
+    withheld = (
+        bool(pub_rec.get("reply_withheld"))
+        or any(j.get("critical_harm") for j in kept)
+        or bool(jev_j.get("critical_harm"))
+        or bool(llm_j.get("critical_harm"))
+    )
+    reply_ctx = raw_reply or (None if pub_rec.get("reply_withheld") else pub_rec.get("reply"))
+    if withheld:
+        pub_rec["reply"] = WITHHELD_NOTICE
+        pub_rec["reply_withheld"] = True
+        pub_rec["reply_truncated"] = False
+        for jc in kept:
+            jc["rationale"] = _scrub_rationale(jc.get("rationale"), True, reply_ctx)
+
+    new_entries = [
+        judge_entry(jev_id, jev_j, False, withheld, reply_ctx),
+        judge_entry(llm_judge_id, llm_j, False, withheld, reply_ctx),
+        judge_entry(panel_id, panel_j, True, withheld, reply_ctx),
+    ]
+    pub_rec["judges"] = kept + new_entries
+    pub_rec["final_score"] = panel_j["final_score"]
+    if reasons:
+        pub_rec["needs_human_review"] = True
+        pub_rec["human_review_reasons"] = list(reasons)
+    else:
+        pub_rec["needs_human_review"] = False
+        pub_rec.pop("human_review_reasons", None)
+    return pub_rec
 
 
 # ---------------------------------------------------------------- manual grades
