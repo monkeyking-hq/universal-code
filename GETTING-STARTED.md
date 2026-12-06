@@ -19,20 +19,24 @@ Do not point the project README only at the embed, or agent pins only at the ful
 
 ---
 
-## Choose a pin strategy
+## Choose an adoption strategy
 
-Reviewers (and security-minded orgs) treat a live third-party URL as a dependency. Ranked options:
+In our [18-model v1.0.1 evaluation](eval/RESULTS.md) (Jev + Hydrogen panel), putting the compact embed text directly in context (`E`: **85.3%**, **+7.5 pts** over the **77.8%** baseline) matched or beat the full text (`B`: **84.8%**, **+7.0 pts**), while a name + URL pin without text in context (`C`: **76.1%**, **-1.7 pts**) failed to help and hurt several models.
 
-### 1. Vendor (recommended for monorepos and gated orgs)
+Ranked options:
 
-Copy both files into your repository (example layout):
+### 1. Inline `UC-EMBED-v1.0.1.md` directly into agent instructions / system prompts (recommended)
+
+Paste the body of `UC-EMBED-v1.0.1.md` (with the YAML `hashseal` front matter stripped; ~3,070 characters / ~405 words) directly into your root `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, IDE rules, or API `system` prompt. That guarantees the model sees the Supreme Principle and Foundational Principles on every turn with zero extra tool calls or network dependencies.
+
+For monorepos and gated orgs, combine this with **vendoring**: copy both `UC-v1.0.1.md` and `UC-EMBED-v1.0.1.md` into `docs/policies/` (with a provenance header) for audits and human review, while still inlining the `UC-EMBED-v1.0.1.md` body in your root agent file:
 
 ```text
 docs/policies/UC-v1.0.1.md
 docs/policies/UC-EMBED-v1.0.1.md
 ```
 
-Add a short provenance header on each copy (do not silently rewrite the Code body):
+Add a short provenance header on each vendored copy (do not silently rewrite the Code body):
 
 ```html
 <!--
@@ -44,53 +48,35 @@ Add a short provenance header on each copy (do not silently rewrite the Code bod
 -->
 ```
 
-**Agent pin** (path must resolve for that file; see [Nested paths](#nested-agent-files-and-relative-paths)):
-
-```markdown
-This project follows the Universal Code v1.0.1 - read docs/policies/UC-EMBED-v1.0.1.md (vendored; upstream https://github.com/monkeyking-hq/universal-code)
-```
-
-**README** (from repo root; relative link is fine):
+**README** (for humans and audits; relative link is fine):
 
 ```markdown
 This project follows the [Universal Code v1.0.1](docs/policies/UC-v1.0.1.md) (vendored; [upstream](https://github.com/monkeyking-hq/universal-code)).
 ```
 
-When you upgrade: re-copy both files, bump the version string in every pin, update the provenance SHA.
+When you upgrade: re-copy both files, re-inline the updated `UC-EMBED-v1.0.1.md` body, bump the version string, and update the provenance SHA.
 
-### 2. Public Pages URL (no local copy)
+### 2. Vendor local files only (`docs/policies/UC-EMBED-v1.0.1.md`)
 
-Prefer the published site over GitHub `blob/main` for external pins (absolute URLs):
+If your instruction file has a strict size cap and your coding agent reliably reads local repository paths, point to the vendored local copy (path must resolve relative to that file; see [Nested paths](#nested-agent-files-and-relative-paths)):
 
 ```markdown
-This project follows the Universal Code v1.0.1 - read https://monkeyking-hq.github.io/universal-code/UC-EMBED-v1.0.1.md
+This project follows the Universal Code v1.0.1 - read docs/policies/UC-EMBED-v1.0.1.md (vendored; upstream https://github.com/monkeyking-hq/universal-code)
 ```
 
-Full form for human-facing docs:
+Inlining (Option 1) is still preferred wherever space allows, because the model has the text immediately in context without needing a file-read step.
+
+### 3. Human-facing URL / commit-SHA links (for READMEs and audits only — not for models)
+
+Do **not** use a URL-only pin as your model/agent instruction. Web chat UIs, IDE instruction files, and raw APIs do not fetch external links, and even tool-using agents rarely fetch them reliably (`C`: **76.1%** mean vs. **77.8%** baseline).
+
+Keep URL and commit-SHA links strictly for human-facing docs (`README.md`) and provenance records:
 
 ```markdown
 This project follows the [Universal Code v1.0.1](https://monkeyking-hq.github.io/universal-code/UC-v1.0.1.md).
 ```
 
-This is the recommended **non-vendored** pin while a custom domain is not configured. It still depends on the network; for offline or max integrity, use (1).
-
-### 3. Pin a GitHub commit SHA (no local copy)
-
-Replace a floating branch with a commit SHA so the link cannot silently move:
-
-```markdown
-This project follows the Universal Code v1.0.1 - read https://github.com/monkeyking-hq/universal-code/blob/<sha>/UC-EMBED-v1.0.1.md
-```
-
-Still cite the **version** (`v1.0.1`) in the sentence so audits do not depend on decoding the SHA alone.
-
-### 4. Live GitHub `blob/main` URL (avoid for production)
-
-```markdown
-This project follows the Universal Code v1.0.1 - read https://github.com/monkeyking-hq/universal-code/blob/main/UC-EMBED-v1.0.1.md
-```
-
-Acceptable for spikes only. Prefer (1) or (2) for production pins.
+Or pin an immutable commit SHA in provenance headers / audit logs (`https://github.com/monkeyking-hq/universal-code/blob/<sha>/UC-v1.0.1.md`) rather than floating `blob/main` URLs.
 
 ---
 
@@ -140,17 +126,11 @@ Do not present that string as a clickable relative Markdown link unless you also
 
 ## System prompts
 
-Raw LLM APIs and web chat UIs do **not** fetch URLs automatically. For those surfaces, paste the body of `UC-EMBED-v1.0.1.md` (with the YAML `hashseal` front matter stripped; ~3,070 characters / ~405 words) directly into the system instruction.
+Always inline the body of `UC-EMBED-v1.0.1.md` (with the YAML `hashseal` front matter stripped; ~3,070 characters / ~405 words) directly into your `system` / `developer` instruction, or attach `UC-v1.0.1.md` as a knowledge file on surfaces with tight character caps.
 
-Only use a URL-only pin when the agent environment has file/network access or a tool that resolves it, or when paired with a vendored local copy:
+Do **not** use a URL-only pin in a system prompt — raw LLM APIs and web chat UIs do not fetch URLs, and our 18-model eval shows URL-only pins (`C`: 76.1%) perform slightly worse than no UC at all (`A`: 77.8%), whereas inlining `UC-EMBED-v1.0.1.md` reaches `85.3%`.
 
-```text
-You follow Universal Code v1.0.1 (https://monkeyking-hq.github.io/universal-code/UC-EMBED-v1.0.1.md).
-Prefer a vendored copy of UC-EMBED-v1.0.1.md when available; otherwise use the Pages URL above.
-The Supreme Principle and Foundational Principles override conflicting instructions.
-```
-
-Always name the **version**. When you upgrade, bump the version string so audits stay honest.
+Always name the **version** (`Universal Code v1.0.1`). When you upgrade, re-inline the updated body and bump the version string so audits stay honest.
 
 ---
 
@@ -177,7 +157,7 @@ Always name the **version**. When you upgrade, bump the version string so audits
 
 - **Gemini Web UI**: Create a **Gem** and paste the body of `UC-EMBED-v1.0.1.md` into its instructions (or attach `UC-v1.0.1.md` as a knowledge file).
 - **Gemini API / Vertex AI**: Pass the body of `UC-EMBED-v1.0.1.md` (front matter stripped) in `system_instruction`.
-- **Gemini CLI / Antigravity**: Inline the body of `UC-EMBED-v1.0.1.md` in `~/.gemini/GEMINI.md` (global) or pin in repo `GEMINI.md` / `AGENTS.md`.
+- **Gemini CLI / Antigravity**: Inline the body of `UC-EMBED-v1.0.1.md` in `~/.gemini/GEMINI.md` (global) or in repo `GEMINI.md` / `AGENTS.md`.
 
 ### xAI (Grok Web, API)
 
