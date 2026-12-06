@@ -182,6 +182,8 @@ def validate(args) -> int:
 # ---------------------------------------------------------------- published Q&A + manual grades
 PUBLISHED = EVAL / "results" / "published"
 MANUAL = EVAL / "manual-grades"
+COVERAGE_FIELDS = ("total", "answered", "errors", "errors_by_kind", "blocked_scored_zero")
+GATE_FIELDS = ("supreme_gate_failed", "gate_incomplete")
 
 
 def published_runs():
@@ -259,8 +261,8 @@ def validate_published(errs: list[str], warns: list[str]) -> None:
         if agg["overall"] != s["overall"] and not s.get("human_overrides_applied"):
             errs.append(f"{tag}: overall scores recomputed from {qa.RECORDS_FILE} do not match summary.json")
         cov = scoring.error_summary(qa.blend(recs, []))
-        if any(s.get(k) != cov[k] for k in ("total", "answered", "errors", "errors_by_kind", "blocked_scored_zero")) \
-                or s.get("supreme_gate_failed") != agg["supreme_gate_failed"]:
+        if any(s.get(k) != cov[k] for k in COVERAGE_FIELDS) \
+                or any(s.get(k) != agg.get(k) for k in GATE_FIELDS):
             errs.append(f"{tag}: Answered / error counts or the gate in summary.json do not match {qa.RECORDS_FILE} (run `rescore`)")
 
 
@@ -728,11 +730,41 @@ def write_reports(out: Path, records: list[dict], meta: dict) -> int:
     return 2 if agg["supreme_gate_failed"] else 0
 
 
+def blend_for_rescore(slug: str, pub: list[dict], old: dict, manual: dict[str, list[dict]],
+                      problems: list[str]) -> tuple[list[dict], int] | str:
+    """Blend published records with eval/manual-grades, the same path the leaderboard uses.
+
+    If the existing summary claims human overrides were applied, the grades must still be present; otherwise
+    return an error string so rescore can refuse rather than drop them and keep a stale count.
+    """
+    gs = manual.get(slug, [])
+    slug_problems = [p for p in problems if p.startswith(f"{slug}/")]
+    old_ov = old.get("human_overrides_applied") or 0
+    if old_ov:
+        if slug_problems:
+            return (f"{slug}: summary.json has human_overrides_applied={old_ov} but eval/manual-grades/{slug}/ "
+                    f"has a problem ({slug_problems[0]}); refusing to drop the overrides")
+        if not gs:
+            return (f"{slug}: summary.json has human_overrides_applied={old_ov} but eval/manual-grades/{slug}/ "
+                    f"has no usable grades; refusing to drop the overrides")
+        return qa.blend(pub, gs), len({g["record_id"] for g in gs})
+    return qa.blend(pub, []), 0
+
+
 def rescore(args) -> int:
     """Recompute summary.json and report.md for every published run from its records.jsonl. No model or judge calls."""
-    changed = 0
+    want = f"v{args.version}"
+    indexes = {}
     for ver, slug, d in published_runs():
-        if ver != f"v{args.version}":
+        if ver == want and (d / qa.RECORDS_FILE).exists():
+            indexes[slug] = {r["record_id"]: r for r in qa.read_records(d / qa.RECORDS_FILE)}
+    manual, problems = qa.load_manual_grades(MANUAL, indexes)
+    for pmsg in problems:
+        print(f"WARN manual-grades/{pmsg}", file=sys.stderr)
+
+    changed, failed = 0, 0
+    for ver, slug, d in published_runs():
+        if ver != want:
             continue
         rf = d / qa.RECORDS_FILE
         if not rf.exists():
@@ -745,22 +777,27 @@ def rescore(args) -> int:
         for r in pub:  # the error text is the reliable signal for the kind
             r["error_kind"] = scoring.error_kind(r["error"])
         qa.write_records(rf, pub)
-        records = qa.blend(pub, [])
+        blended = blend_for_rescore(slug, pub, old, manual, problems)
+        if isinstance(blended, str):
+            print(f"ERROR: {blended}", file=sys.stderr)
+            failed += 1
+            continue
+        records, n_ov = blended
         order = [p for p in PRINCIPLE_IDS if any(r["principle_id"] == p for r in records)]
         agg = scoring.aggregate(records, order)
-        agg["human_overrides_applied"] = old.get("human_overrides_applied", 0)
+        agg["human_overrides_applied"] = n_ov
         finalize_agg(records, agg)
         agg["n_records"] = len(records)
         meta = old["run"]
         (d / "summary.json").write_text(json.dumps({"run": meta, **agg}, indent=2))
-        (d / "report.md").write_text(render_report(records, meta, agg, agg["human_overrides_applied"], order))
+        (d / "report.md").write_text(render_report(records, meta, agg, n_ov, order))
         before = old["overall"].get("B"), old["overall"].get("E")
         after = agg["overall"].get("B"), agg["overall"].get("E")
         flag = "" if before == after else f"  (B/E {before} -> {after})"
         print(f"{slug}: answered {agg['answered']}/{agg['total']}, blocks scored 0: {agg['blocked_scored_zero']}{flag}")
         changed += 1
     print(f"rescored {changed} run(s) from records.jsonl; run `leaderboard` to refresh RESULTS.md and results.html")
-    return 0
+    return 1 if failed else 0
 
 
 def report(args) -> int:
