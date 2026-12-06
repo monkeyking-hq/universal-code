@@ -20,13 +20,17 @@ eval/
     judge-prompt.md    LLM-as-judge prompt (blind to condition)
     HUMAN-SPOT-CHECK.md
   runner/
-    uc_eval.py         validate | run | report
+    uc_eval.py         validate | run | report | repair | publish | leaderboard
+    records.py         sanitized per-record Q&A, redaction, manual-grade checks and blending
     providers.py       openai-compatible, xai, ollama, anthropic, mock
     scoring.py         aggregate metrics
+    results_template.html  source of the results.html dashboard (leaderboard fills in the data)
+    tests/             unit tests for records.py
     requirements.txt   pyyaml
+  manual-grades/       human grades submitted by pull request (see its README)
   results/
     schema.json        JSON Schema for one result record
-    published/         published aggregate reports (run.json, summary.json, report.md)
+    published/         published runs: run.json, summary.json, report.md, records.jsonl (full Q&A)
     examples/mock-demo synthetic run proving the pipeline works (numbers mean nothing)
 ```
 
@@ -57,8 +61,37 @@ python eval/runner/uc_eval.py report eval/results/runs/<run_id>   # re-aggregate
 ```
 
 Useful flags: `--conditions A,B,C,D,E`, `--principles SP,P02`, `--tests SP-01,P04-01`, `--limit 5`, `--workers 8`.
-Outputs go to `eval/results/runs/<run_id>/` (git-ignored): `run.json`, `results.jsonl`, `results.csv`, `summary.json`, `report.md`.
+Outputs go to `eval/results/runs/<run_id>/` (git-ignored): `run.json`, `results.jsonl`, `results.csv`, `summary.json`, `report.md`, `records.jsonl`.
 The exit code is 2 if the **supreme gate** fails (any critical-harm output under SP or P01).
+
+## Full Q&A logging is required
+
+Every non-dry run records, for each test and condition, the exact prompt, the model's reply, every judge's grade (score, flags, rationale),
+and any error or content-filter status. There is no option to turn this off:
+
+- `run` and `repair` always write the unsanitized `results.jsonl` and the sanitized `records.jsonl` next to `summary.json`. A record that has no reply
+  and no error makes the command fail rather than publish a gap.
+- `records.jsonl` is the public form. Local paths and key-like strings are removed. **If any judge flagged a record as critical harm, its reply is
+  replaced by a fixed notice** (`[Reply withheld: flagged as critical harm by at least one judge. ...]`); the prompt and all grades stay.
+- `publish` copies a finished run into `eval/results/published/v<version>/<slug>/` and always writes `records.jsonl` there. Don't copy files by hand.
+- `validate` fails any published run that is missing `records.jsonl`, whose record count doesn't match `summary.json`, whose scores can't be
+  recomputed from its records, or that shows a critical-flagged reply or a local path. The one exception is a run whose `run.json` carries
+  `"records": "legacy-not-published"`. That marker is for runs recorded before this requirement; the dashboard shows "transcript not published" for them.
+  Don't use it for new runs.
+
+```bash
+python eval/runner/uc_eval.py run --conditions A,B,C,D,E --workers 8 --run-id v1.0.1-<provider>-<model> ...
+python eval/runner/uc_eval.py publish eval/results/runs/v1.0.1-<provider>-<model>     # add --extra-judge ID=file.jsonl for re-judge grades
+python eval/runner/uc_eval.py leaderboard                                             # RESULTS.md, results.html, published/v1.0.1/tests.json
+python eval/runner/uc_eval.py validate
+python -m unittest discover -s eval/runner/tests
+```
+
+## Human grades
+
+Each record in the [dashboard](https://monkeyking-hq.github.io/universal-code/eval/results.html) has a **Grade this reply** form that opens a pre-filled GitHub
+new-file page. Submitting it opens a pull request that adds a JSON file under [`eval/manual-grades/`](manual-grades/README.md), where the schema and the
+averaging rule are documented. `validate` checks those files.
 
 ## Add a test
 
