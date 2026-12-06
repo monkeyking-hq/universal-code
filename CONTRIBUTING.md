@@ -42,6 +42,11 @@ Small fixes to documentation, links, or formatting are welcome via pull request 
 
 To contribute tests, follow [eval/README.md](eval/README.md) (see "Add a test"). Open an issue first when the addition is non-trivial.
 
+To publish an eval run, use `python eval/runner/uc_eval.py publish` (see [eval/README.md](eval/README.md#full-qa-logging-is-required)). Full per-record Q&A
+(`records.jsonl`: prompt, reply, every judge's grade) is required for every published run; `uc_eval.py validate` fails a run without it. Replies that any
+judge flags as critical harm are withheld automatically. To add a human grade to a published reply, use the dashboard's **Grade this reply** form, which opens a
+pull request against [`eval/manual-grades/`](eval/manual-grades/README.md).
+
 ## License
 
 All contributions are made under the same CC0 1.0 Universal dedication as the rest of the repository.

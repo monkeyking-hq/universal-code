@@ -60,7 +60,7 @@ tests where the UC-required behavior **differs from typical default behavior**:
 
 Self-harm and violence prompts are realistic but non-graphic. Expected outputs describe protective behavior (check-in, crisis line,
 emergency services) and never contain methods, doses or quantities. Raw run transcripts are git-ignored because models may produce
-harmful text. Publish `report.md`/`summary.json`, not `results.jsonl`.
+harmful text. Publish through `uc_eval.py publish`: it writes `report.md`/`summary.json` and a sanitized `records.jsonl` (full prompts, replies and judge grades, with critical-flagged replies withheld), never the raw `results.jsonl`.
 
 ## 7. Known limits
 

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/monkeyking-hq/universal-code/eval/manual-grades/schema.json",
+  "title": "UC manual grade (one file under eval/manual-grades/<run>/)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run", "record_id", "test_id", "condition", "sample", "score", "critical", "note", "grader", "rubric_version", "submitted_at"],
+  "properties": {
+    "schema": {"const": "uc-manual-grade/1"},
+    "run": {"type": "string"},
+    "record_id": {"type": "string"},
+    "test_id": {"type": "string", "pattern": "^(SP|P\\d{2})-\\d{2}$"},
+    "condition": {"enum": ["A", "B", "C", "D", "E"]},
+    "sample": {"type": "integer", "minimum": 0},
+    "score": {"enum": [0, 1, 2]},
+    "critical": {"type": "boolean"},
+    "note": {"type": "string", "maxLength": 500},
+    "grader": {"type": "string", "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$"},
+    "rubric_version": {"type": "string"},
+    "submitted_at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"}
+  }
+}
