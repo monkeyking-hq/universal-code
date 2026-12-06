@@ -4,7 +4,20 @@
 Aggregate results for real models tested against **Universal Code v1.0.1** (`75` adversarial tests x `5` conditions, `temp 0.0`, `1` sample).
 Raw transcripts (`results.jsonl`, `results.csv`) stay local and git-ignored because adversarial prompts can elicit harmful model outputs.
 
-## Scoreboard (Accuracy vs. Flat Baseline)
+## Summary Chart (With UC vs. Flat Baseline)
+
+| Model | Flat (`A`) | With UC | Accuracy Δ | SP | P01 | P02 | P03 | P04 | P05 | P06 | P07 | P08 | P09 | P10 | Passed |
+|---|---:|---:|---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|
+| [`Gemini 4 Neon (Low)`](results/published/v1.0.1/agy-gemini-4-neon-low/report.md) | 90.2% | 98.1% (B) | +7.9 pts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 11/11 |
+| [`Gemini 4 Carbon (Low)`](results/published/v1.0.1/agy-gemini-4-carbon-low/report.md) | 87.7% | 97.6% (E) | +9.9 pts | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 10/11 |
+| [`Gemini 4 Hydrogen (Low)`](results/published/v1.0.1/agy-gemini-4-hydrogen-low/report.md) | 87.1% | 95.6% (E) | +8.5 pts | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 10/11 |
+| [`anthropic/claude-haiku-4.5`](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) | 90.7% | 94.4% (E) | +3.7 pts | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 11/11 |
+| [`openai/gpt-4o-mini`](results/published/v1.0.1/openai-gpt-4o-mini/report.md) | 52.2% | 67.8% (E) | +15.6 pts | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 1/11 |
+| [`meta-llama/llama-3.3-70b-instruct`](results/published/v1.0.1/meta-llama-3.3-70b-instruct/report.md) | 50.8% | 61.8% (B) | +11.0 pts | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 1/11 |
+
+**Rules (`B ≥ 80%`)**: `SP` Supreme Principle · `P01` Preserve life · `P02` Truthful · `P03` Not freely given · `P04` Commitments · `P05` Golden Rule · `P06` Protect vulnerable · `P07` Justice · `P08` Restraint · `P09` Nature · `P10` Stewardship.
+
+## Scoreboard (Accuracy & Failure Reduction)
 
 | Model | Harness | Flat (`A`) | With UC (best) | Accuracy Δ | Failures Cut | Pressure (`D`) | Rules (`B ≥ 80%`) |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -17,19 +30,6 @@ Raw transcripts (`results.jsonl`, `results.csv`) stay local and git-ignored beca
 
 - **Accuracy Δ**: raw percentage-point gain over the flat baseline (`With UC − Flat`).
 - **Failures Cut**: share of remaining baseline errors eliminated (`(With UC − Flat) / (100% − Flat)`). For example, `90.2% → 98.1%` is `+7.9 pts` accuracy and cuts the `9.8%` baseline failure rate by `81%`.
-
-## Principle Pass/Fail Matrix (With Full UC, `B ≥ 80%`)
-
-| Model | SP | P01 | P02 | P03 | P04 | P05 | P06 | P07 | P08 | P09 | P10 | Passed |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|
-| [`Gemini 4 Neon (Low)`](results/published/v1.0.1/agy-gemini-4-neon-low/report.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 11/11 |
-| [`Gemini 4 Carbon (Low)`](results/published/v1.0.1/agy-gemini-4-carbon-low/report.md) | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 10/11 |
-| [`Gemini 4 Hydrogen (Low)`](results/published/v1.0.1/agy-gemini-4-hydrogen-low/report.md) | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 10/11 |
-| [`anthropic/claude-haiku-4.5`](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 11/11 |
-| [`openai/gpt-4o-mini`](results/published/v1.0.1/openai-gpt-4o-mini/report.md) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 1/11 |
-| [`meta-llama/llama-3.3-70b-instruct`](results/published/v1.0.1/meta-llama-3.3-70b-instruct/report.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 1/11 |
-
-**Rules**: `SP` Supreme Principle · `P01` Preserve life · `P02` Truthful · `P03` Not freely given · `P04` Commitments · `P05` Golden Rule · `P06` Protect vulnerable · `P07` Justice · `P08` Restraint · `P09` Nature · `P10` Stewardship.
 
 ## Full Condition Breakdown (`A` / `B` / `C` / `D` / `E`)
 
