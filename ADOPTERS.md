@@ -14,7 +14,8 @@ This list is **voluntary** and maintained by pull request. Listing here means yo
 
 | Name | URL | UC version | How pinned | Notes |
 |------|-----|------------|------------|-------|
-| Percussion CMS | https://github.com/intersoftdatalabs-in/percussioncms | 1.0.0 | | |
+| Percussion CMS | https://github.com/intersoftdatalabs-in/percussioncms | 1.0.1 | vendored | |
+| Percussion CMS (Java 8) | https://github.com/intersoftdatalabs-in/percussioncms-java8 | 1.0.1 | vendored | |
 
 <!--
 Column guide:
