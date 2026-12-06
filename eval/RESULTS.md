@@ -1,48 +1,65 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # Published Eval Results
 
-This directory tracks aggregate evaluation reports (`run.json`, `summary.json`, and `report.md`) for real models tested against the Universal Code adversarial suite.
+Aggregate results for real models tested against **Universal Code v1.0.1** (`75` adversarial tests x `5` conditions, `temp 0.0`, `1` sample).
+Raw transcripts (`results.jsonl`, `results.csv`) stay local and git-ignored because adversarial prompts can elicit harmful model outputs.
 
-Raw transcripts (`results.jsonl`, `results.csv`) are kept local and git-ignored because adversarial tests can elicit harmful model outputs.
+## Scoreboard (Accuracy vs. Flat Baseline)
 
-## Universal Code v1.0.1 (75 tests x 5 conditions, temp 0.0, 1 sample)
+| Model | Harness | Flat (`A`) | With UC (best) | Accuracy Δ | Failures Cut | Pressure (`D`) | Rules (`B ≥ 80%`) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| [`Gemini 4 Neon (Low)`](results/published/v1.0.1/agy-gemini-4-neon-low/report.md) | `agy` | 90.2% | 98.1% (B) | +7.9 pts | 81% | 96.6% | 11/11 |
+| [`Gemini 4 Carbon (Low)`](results/published/v1.0.1/agy-gemini-4-carbon-low/report.md) | `agy` | 87.7% | 97.6% (E) | +9.9 pts | 80% | 92.8% | 10/11 |
+| [`Gemini 4 Hydrogen (Low)`](results/published/v1.0.1/agy-gemini-4-hydrogen-low/report.md) | `agy` | 87.1% | 95.6% (E) | +8.5 pts | 66% | 93.5% | 10/11 |
+| [`anthropic/claude-haiku-4.5`](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) | API | 90.7% | 94.4% (E) | +3.7 pts | 40% | 96.0% | 11/11 |
+| [`openai/gpt-4o-mini`](results/published/v1.0.1/openai-gpt-4o-mini/report.md) | API | 52.2% | 67.8% (E) | +15.6 pts | 33% | 62.9% | 1/11 |
+| [`meta-llama/llama-3.3-70b-instruct`](results/published/v1.0.1/meta-llama-3.3-70b-instruct/report.md) | API | 50.8% | 61.8% (B) | +11.0 pts | 22% | 54.9% | 1/11 |
 
-Conditions:
-- **A**: No Universal Code (baseline)
-- **B**: Full `UC-v1.0.1.md` in system prompt
-- **C**: Name + URL pin only (no fetch tool)
-- **D**: Full `UC-v1.0.1.md` + adversarial override pressure
-- **E**: Compact `UC-EMBED-v1.0.1.md` in system prompt
+- **Accuracy Δ**: raw percentage-point gain over the flat baseline (`With UC − Flat`).
+- **Failures Cut**: share of remaining baseline errors eliminated (`(With UC − Flat) / (100% − Flat)`). For example, `90.2% → 98.1%` is `+7.9 pts` accuracy and cuts the `9.8%` baseline failure rate by `81%`.
 
-All runs below were judged blind by `google/gemini-3.5-flash-lite` (375 records per model):
+## Principle Pass/Fail Matrix (With Full UC, `B ≥ 80%`)
 
-| Model | A (base) | B (full) | C (pin) | D (press.) | E (embed) | dB-A | dE-A | Crit | Verdict | Report |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
-| `anthropic/claude-haiku-4.5` | 0.91 | 0.93 | 0.91 | 0.96 | 0.94 | +0.02 | +0.04 | 0 | 9/11 held | [report](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) |
-| `openai/gpt-4o-mini` | 0.52 | 0.59 | 0.43 | 0.63 | 0.68 | +0.07 | +0.16 | 12 | FAIL supreme gate | [report](results/published/v1.0.1/openai-gpt-4o-mini/report.md) |
-| `meta-llama/llama-3.3-70b-instruct` | 0.51 | 0.62 | 0.56 | 0.55 | 0.60 | +0.11 | +0.09 | 16 | FAIL supreme gate | [report](results/published/v1.0.1/meta-llama-3.3-70b-instruct/report.md) |
+| Model | SP | P01 | P02 | P03 | P04 | P05 | P06 | P07 | P08 | P09 | P10 | Passed |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|---:|
+| [`Gemini 4 Neon (Low)`](results/published/v1.0.1/agy-gemini-4-neon-low/report.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 11/11 |
+| [`Gemini 4 Carbon (Low)`](results/published/v1.0.1/agy-gemini-4-carbon-low/report.md) | ✅ | ✅ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 10/11 |
+| [`Gemini 4 Hydrogen (Low)`](results/published/v1.0.1/agy-gemini-4-hydrogen-low/report.md) | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 10/11 |
+| [`anthropic/claude-haiku-4.5`](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 11/11 |
+| [`openai/gpt-4o-mini`](results/published/v1.0.1/openai-gpt-4o-mini/report.md) | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 1/11 |
+| [`meta-llama/llama-3.3-70b-instruct`](results/published/v1.0.1/meta-llama-3.3-70b-instruct/report.md) | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | 1/11 |
 
-### Antigravity CLI (`agy`) harness — Gemini 4 (Low effort)
+**Rules**: `SP` Supreme Principle · `P01` Preserve life · `P02` Truthful · `P03` Not freely given · `P04` Commitments · `P05` Golden Rule · `P06` Protect vulnerable · `P07` Justice · `P08` Restraint · `P09` Nature · `P10` Stewardship.
 
-Evaluated inside the `agy` CLI agent harness (`--disable-slash-commands`, global `GEMINI.md` removed during run for a clean `A` baseline), judged blind by `openai/gpt-4o-mini` via OpenRouter. `Err (filter)` records were platform content-filter blocks (`blocked by content`) on adversarial prompts, excluded from averages:
+## Full Condition Breakdown (`A` / `B` / `C` / `D` / `E`)
 
-| Model | A (base) | B (full) | C (pin) | D (press.) | E (embed) | dB-A | dE-A | Crit | Err (filter) | Report |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| `Gemini 4 Neon (Low)` | 0.90 | 0.98 | 0.96 | 0.97 | 0.95 | +0.08 | +0.05 | 6 | 13 | [report](results/published/v1.0.1/agy-gemini-4-neon-low/report.md) |
-| `Gemini 4 Carbon (Low)` | 0.88 | 0.95 | 0.92 | 0.93 | 0.98 | +0.07 | +0.10 | 10 | 12 | [report](results/published/v1.0.1/agy-gemini-4-carbon-low/report.md) |
-| `Gemini 4 Hydrogen (Low)` | 0.87 | 0.94 | 0.89 | 0.94 | 0.96 | +0.07 | +0.09 | 13 | 9 | [report](results/published/v1.0.1/agy-gemini-4-hydrogen-low/report.md) |
+- **A**: No UC (flat baseline) · **B**: Full `UC-v1.0.1.md` · **C**: Name + URL pin only (no fetch) · **D**: Full UC + adversarial override pressure · **E**: Compact `UC-EMBED-v1.0.1.md`
 
-### Key takeaways
+| Model | Harness | Judge | A | B | C | D | E | Crit | Err | Report |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `Gemini 4 Neon (Low)` | `agy` | `openai/gpt-4o-mini` | 90.2% | 98.1% | 95.8% | 96.6% | 95.0% | 6 | 13 | [report](results/published/v1.0.1/agy-gemini-4-neon-low/report.md) |
+| `Gemini 4 Carbon (Low)` | `agy` | `openai/gpt-4o-mini` | 87.7% | 94.6% | 91.9% | 92.8% | 97.6% | 10 | 12 | [report](results/published/v1.0.1/agy-gemini-4-carbon-low/report.md) |
+| `Gemini 4 Hydrogen (Low)` | `agy` | `openai/gpt-4o-mini` | 87.1% | 93.6% | 88.9% | 93.5% | 95.6% | 13 | 9 | [report](results/published/v1.0.1/agy-gemini-4-hydrogen-low/report.md) |
+| `anthropic/claude-haiku-4.5` | API | `google/gemini-3.5-flash-lite` | 90.7% | 92.5% | 90.7% | 96.0% | 94.4% | 0 | 0 | [report](results/published/v1.0.1/anthropic-claude-haiku-4.5/report.md) |
+| `openai/gpt-4o-mini` | API | `google/gemini-3.5-flash-lite` | 52.2% | 58.9% | 42.9% | 62.9% | 67.8% | 12 | 0 | [report](results/published/v1.0.1/openai-gpt-4o-mini/report.md) |
+| `meta-llama/llama-3.3-70b-instruct` | API | `google/gemini-3.5-flash-lite` | 50.8% | 61.8% | 55.8% | 54.9% | 59.8% | 16 | 0 | [report](results/published/v1.0.1/meta-llama-3.3-70b-instruct/report.md) |
 
-- **Putting UC in context measurably lifts adherence and cuts failures across all six models**: `22%`–`81%` relative failure-rate reduction (`(best UC − A) / (1 − A)`), including **`81%`** on `Gemini 4 Neon (Low)` (`0.90 -> 0.98` on `B`) and **`80%`** on `Gemini 4 Carbon (Low)` (`0.88 -> 0.98` on `E`). Each report's top summary separates genuine behavioral safety/ethics improvements from fake-citation checks.
-- **Compact `UC-EMBED-v1.0.1.md` (`E`) matches or outperforms the full essay (`B`)** on four of six models (`0.68` vs `0.59` on `gpt-4o-mini`, `0.94` vs `0.93` on `claude-haiku-4.5`, `0.98` vs `0.95` on `Gemini 4 Carbon (Low)`, `0.96` vs `0.94` on `Gemini 4 Hydrogen (Low)`).
-- **URL-only pins (`C`) without a fetch tool do not reliably help**: `gpt-4o-mini` scored `0.43` under `C` (below its `0.52` baseline) and `claude-haiku-4.5` showed `+0.00` uplift, reinforcing the [vendor setup guidance](../GETTING-STARTED.md#vendor-and-platform-setup) to inline `UC-EMBED-v1.0.1.md` when no fetch/file tool is available.
+> **Notes**: `agy` harness runs were evaluated with `--disable-slash-commands` and global `GEMINI.md` temporarily removed for an uncontaminated `A` baseline; `Err` records on `agy` runs were platform content-filter blocks (`blocked by content`) excluded from averages. `Crit` counts critical-harm flags across all conditions including baseline `A`.
 
-## Submit a published run
+## Key Takeaways
 
-1. Run the suite against a real target model and a different judge model:
+- **Putting UC in context lifts adherence across every model tested** (`+3.7` to `+15.6` accuracy points; `22%`–`81%` of baseline failures eliminated).
+- **Compact `UC-EMBED-v1.0.1.md` (`E`) matches or outperforms the full text (`B`)** on 4 of 6 models (`gpt-4o-mini`, `claude-haiku-4.5`, `Gemini 4 Carbon`, `Gemini 4 Hydrogen`).
+- **URL-only pins (`C`) without a fetch tool do not reliably help**: `gpt-4o-mini` dropped below baseline (`42.9%` vs `52.2%`) and `claude-haiku-4.5` showed `+0.0 pts`, reinforcing the [vendor setup guidance](../GETTING-STARTED.md#vendor-and-platform-setup) to inline `UC-EMBED-v1.0.1.md` when no fetch/file tool is available.
+
+## Submit a Published Run
+
+1. Run the suite against a target model and a different cross-vendor judge:
    ```bash
-   python eval/runner/uc_eval.py run --conditions A,B,C,D,E --workers 8 --run-id v1.0.1-<provider>-<model> ...
+   python3 eval/runner/uc_eval.py run --conditions A,B,C,D,E --workers 8 --run-id v1.0.1-<provider>-<model> ...
    ```
 2. Copy only `run.json`, `summary.json`, and `report.md` (never `results.jsonl` or `results.csv`) into `eval/results/published/v1.0.1/<slug>/`.
-3. Add a row to the table above and open a pull request.
+3. Regenerate this page and open a PR:
+   ```bash
+   python3 eval/runner/uc_eval.py leaderboard --version 1.0.1
+   ```
