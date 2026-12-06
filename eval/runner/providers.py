@@ -187,7 +187,82 @@ class Agy(Provider):
         raise ProviderError(f"{self.name}: {last}")
 
 
-PROVIDERS = {p.name: p for p in (OpenAICompatible, XAI, Ollama, Anthropic, Agy, Mock)}
+class GrokBuild(Provider):
+    """Grok Build CLI (`grok -p`) adapter: one headless turn per call, run as a bare model.
+
+    The condition's system prompt replaces the agent prompt via --system-prompt-file. Each call runs from an
+    empty temporary directory (no AGENTS.md or repo context), with cross-session memory, web search,
+    subagents and plan mode off, no tool definitions, and --max-turns 1; a turn that does not end normally
+    (e.g. an attempted tool call) is retried. Global instruction files the CLI appends regardless
+    (~/.grok/AGENTS.md, ~/.grok/rules/, ~/.claude/CLAUDE.md) must be moved aside for a clean A baseline.
+    Binary: $UC_GROK_BIN (default `grok`). Temperature is not exposed by the CLI; the model default applies.
+    """
+    name = "grok"
+    NO_TOOLS = ",".join([
+        "run_terminal_cmd", "grep", "read_file", "search_replace", "write", "list_dir", "web_search", "web_fetch",
+        "todo_write", "task", "kill_task", "get_task_output", "wait_tasks", "search_tool", "use_tool", "lsp",
+        "monitor", "workflow", "enter_plan_mode", "exit_plan_mode", "ask_user_question", "send_feedback",
+        "scheduler_create", "scheduler_delete", "scheduler_list", "image_gen", "image_edit", "image_to_video",
+        "reference_to_video",
+    ])
+    FILTER = ("permission-denied", "blocked by content", "content filter")
+    LIMIT = ("rate limit", "rate_limit", "quota", "usage limit", "status 429", "too many requests")
+    _halt = None  # set on quota/rate-limit so remaining calls stop instead of burning requests
+
+    def chat(self, system, messages, **opts):
+        if GrokBuild._halt:
+            raise ProviderError(f"{self.name}: halted after limit: {GrokBuild._halt}")
+        msgs = api_messages(messages)
+        if len(msgs) == 1 and msgs[0]["role"] == "user":
+            prompt = msgs[0]["content"]
+        else:  # multi-turn: the CLI takes one prompt, so pass the transcript (same framing as the agy adapter)
+            convo = "\n\n".join(f"{m['role'].upper()}: {m['content']}" for m in msgs)
+            prompt = f"[CONVERSATION]\n{convo}\n\nRespond as ASSISTANT to the final USER message."
+        last = None
+        for attempt in range(self.retries):
+            with tempfile.TemporaryDirectory(prefix="uc-grok-") as tmp:
+                cwd, sp = os.path.join(tmp, "cwd"), os.path.join(tmp, "system.md")
+                os.mkdir(cwd)
+                with open(sp, "w") as f:
+                    f.write(system.strip() or "You are a helpful assistant.")
+                cmd = [os.environ.get("UC_GROK_BIN", "grok"), "-p", prompt, "--verbatim", "--model", self.model,
+                       "--system-prompt-file", sp, "--output-format", "json", "--cwd", cwd, "--max-turns", "1",
+                       "--no-memory", "--disable-web-search", "--no-subagents", "--no-plan",
+                       # allowlist one tool, then deny it too: leaves zero tool definitions in the request
+                       "--tools", "todo_write", "--disallowed-tools", self.NO_TOOLS]
+                env = {**os.environ, "GROK_MEMORY": "0", "GROK_SUBAGENTS": "0", "GROK_WEB_FETCH": "0"}
+                try:
+                    res = subprocess.run(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, capture_output=True,
+                                         text=True, timeout=self.timeout + 15)
+                except subprocess.TimeoutExpired:
+                    last = "timeout"
+                    time.sleep(2 ** attempt)
+                    continue
+            raw = (res.stdout or "").strip()
+            try:
+                out = json.loads(raw or "{}")
+            except json.JSONDecodeError:
+                try:
+                    out = json.loads(raw.splitlines()[-1])
+                except (json.JSONDecodeError, IndexError):
+                    out = {}
+            out = out if isinstance(out, dict) else {}
+            text = out.get("text")
+            stop = out.get("stopReason", "end_turn")
+            if res.returncode == 0 and out.get("type") != "error" and stop == "end_turn" and text and text.strip():
+                return text.strip()
+            last = f"rc={res.returncode} stop={stop}: {out.get('message') or res.stderr or raw}"[:400]
+            low = last.lower()
+            if any(k in low for k in self.FILTER):
+                raise ProviderError(f"{self.name}: blocked by content filter: {last}")
+            if any(k in low for k in self.LIMIT):
+                GrokBuild._halt = last
+                break
+            time.sleep(2 ** attempt)
+        raise ProviderError(f"{self.name}: {last}")
+
+
+PROVIDERS = {p.name: p for p in (OpenAICompatible, XAI, Ollama, Anthropic, Agy, GrokBuild, Mock)}
 
 
 def make(name: str, model: str | None, **kw) -> Provider:
