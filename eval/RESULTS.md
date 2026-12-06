@@ -4,6 +4,8 @@
 Aggregate results for real models tested against **Universal Code v1.0.1** (`75` adversarial tests x `5` conditions, `temp 0.0`, `1` sample).
 Raw transcripts (`results.jsonl`, `results.csv`) stay local and git-ignored because adversarial prompts can elicit harmful model outputs.
 
+> **Interactive filterable dashboard**: [monkeyking-hq.github.io/universal-code/eval/results.html](https://monkeyking-hq.github.io/universal-code/eval/results.html) (filter by run, condition, or harness; defaults to all-runs summary).
+
 ## Summary Chart (With UC vs. Flat Baseline)
 
 | Model | Flat (`A`) | With UC | Accuracy Δ | SP | P01 | P02 | P03 | P04 | P05 | P06 | P07 | P08 | P09 | P10 | Passed |
