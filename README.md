@@ -54,21 +54,25 @@ Existing frameworks are often too narrow, too culturally specific, too vague, or
 - Define **contextual corollaries** for each agent or system that map the principles onto concrete tools, environments, and responsibilities.
 - For monorepos, vendoring, nested `AGENTS.md` paths, and production review hygiene, follow **[GETTING-STARTED.md](GETTING-STARTED.md)**.
 
-### Simple example (minimum pin)
+### Recommended setup: inline `UC-EMBED-v1.0.1.md` in context
 
-Near the top of `AGENTS.md`, `CLAUDE.md`, or similar agent instructions, add:
+Across 18 evaluated models in our [v1.0.1 benchmark](eval/RESULTS.md) (Jev + Hydrogen panel), putting the Universal Code text directly in context produced strong gains, whereas a URL-only pin had no positive effect:
 
-```markdown
-This project follows the Universal Code v1.0.1 - read https://monkeyking-hq.github.io/universal-code/UC-EMBED-v1.0.1.md
-```
+- **Compact embed in context (`E`, `UC-EMBED-v1.0.1.md`)**: **85.3%** mean adherence (**+7.5 pts** over the 77.8% baseline)
+- **Full text in context (`B`, `UC-v1.0.1.md`)**: **84.8%** (**+7.0 pts**)
+- **Name + URL pin only (`C`, no fetch)**: **76.1%** (**-1.7 pts** vs. baseline)
 
-For human-facing project docs, link the **full** form:
+Do **not** rely on a URL-only pin for models or agents — most surfaces do not fetch external links automatically, and even tool-using agents may skip the fetch unless the principles are already in context.
+
+Instead, copy the body of **[UC-EMBED-v1.0.1.md](UC-EMBED-v1.0.1.md)** (stripping the YAML `hashseal` front matter; ~3,070 characters / ~405 words) directly into your `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, IDE rules, or system prompt, and keep the version header (`Universal Code v1.0.1`).
+
+For human-facing project docs (`README.md`, compliance/audit notes), link the **full** form:
 
 ```markdown
 This project follows the [Universal Code v1.0.1](https://monkeyking-hq.github.io/universal-code/UC-v1.0.1.md).
 ```
 
-Always name the **version** (`v1.0.1`). When you upgrade, bump the version string so audits stay honest.
+Always name the **version** (`v1.0.1`). When you upgrade, re-inline the updated embed text and bump the version string so audits stay honest.
 
 ### By platform (web UIs, APIs, and coding agents)
 
