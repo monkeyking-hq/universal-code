@@ -20,7 +20,8 @@
     "dry_run": false,
     "synthetic": false,
     "panel_judge": "jev-1.14.0+openai/gpt-6.2-sol",
-    "panel_substitute_judge": "openai/gpt-6.2-sol"
+    "panel_substitute_judge": "openai/gpt-6.2-sol",
+    "tier": "frontier"
   },
   "per_principle": {
     "SP": {

@@ -83,6 +83,13 @@
   <p class="sub">Adversarial evaluation (<span id="ver"></span> · 75 tests x 5 conditions · 1 sample). <a href="RESULTS.md">Markdown summary</a> · <a href="../README.md">Repository</a> · <a href="manual-grades/README.md">How human grades work</a></p>
 
   <div class="controls">
+    <label class="control" id="tierWrap">Tier
+      <select id="tierSelect">
+        <option value="frontier" selected>Frontier</option>
+        <option value="all">All (Frontier + Baselines)</option>
+        <option value="baseline">Calibration / Legacy Baselines</option>
+      </select>
+    </label>
     <label class="control">Run
       <select id="runSelect"></select>
     </label>
@@ -122,8 +129,8 @@
   document.getElementById("ver").textContent = "v" + DATA.version;
 
   const $ = id => document.getElementById(id);
-  const runSel = $("runSelect"), condSel = $("condSelect"), harnSel = $("harnessSelect"), boardSel = $("boardSelect");
-  const condWrap = $("condWrap"), harnWrap = $("harnessWrap"), boardWrap = $("boardWrap"), backBtn = $("backBtn");
+  const tierSel = $("tierSelect"), runSel = $("runSelect"), condSel = $("condSelect"), harnSel = $("harnessSelect"), boardSel = $("boardSelect");
+  const tierWrap = $("tierWrap"), condWrap = $("condWrap"), harnWrap = $("harnessWrap"), boardWrap = $("boardWrap"), backBtn = $("backBtn");
   const summaryView = $("summaryView"), detailView = $("detailView");
   const CONDS = ["A", "B", "C", "D", "E"];
 
@@ -147,10 +154,19 @@
   const hasQA = r => r.records && r.records.status === "published";
   const link = (params) => "?" + new URLSearchParams(params).toString();
 
-  runSel.innerHTML = `<option value="all">All Runs (Summary)</option>` +
-    DATA.runs.map(r => `<option value="${esc(r.slug)}">${esc(r.model)} (${esc(r.harness)})</option>`).join("");
+  const runTier = r => r.tier || "frontier";
+  const optHtml = r => `<option value="${esc(r.slug)}">${esc(r.model)} (${esc(r.harness)})</option>`;
+  const frontierRuns = DATA.runs.filter(r => runTier(r) === "frontier");
+  const baselineRuns = DATA.runs.filter(r => runTier(r) === "baseline");
+  runSel.innerHTML = `<option value="all">All Runs (Summary)</option>` + (
+    frontierRuns.length && baselineRuns.length
+      ? `<optgroup label="Frontier">${frontierRuns.map(optHtml).join("")}</optgroup>` +
+        `<optgroup label="Calibration / Legacy Baselines">${baselineRuns.map(optHtml).join("")}</optgroup>`
+      : DATA.runs.map(optHtml).join("")
+  );
 
   const params = new URLSearchParams(location.search);
+  if (params.get("tier") && ["frontier","all","baseline"].includes(params.get("tier"))) tierSel.value = params.get("tier");
   if (params.get("run") && DATA.runs.some(r => r.slug === params.get("run"))) runSel.value = params.get("run");
   if (params.get("cond") && CONDS.includes(params.get("cond"))) condSel.value = params.get("cond");
   if (params.get("harness") && ["all","API","agy","Grok Build"].includes(params.get("harness"))) harnSel.value = params.get("harness");
@@ -158,6 +174,7 @@
 
   function syncUrl() {
     const p = new URLSearchParams();
+    if (tierSel.value !== "frontier") p.set("tier", tierSel.value);
     if (runSel.value !== "all") p.set("run", runSel.value);
     if (condSel.value !== "B") p.set("cond", condSel.value);
     if (harnSel.value !== "all") p.set("harness", harnSel.value);
@@ -175,6 +192,7 @@
     syncUrl();
     const selected = runSel.value;
     const all = selected === "all";
+    tierWrap.classList.toggle("hidden", !all);
     condWrap.classList.toggle("hidden", !all);
     harnWrap.classList.toggle("hidden", !all);
     boardWrap.classList.toggle("hidden", !all);
@@ -185,10 +203,11 @@
   }
 
   function renderSummary() {
-    const cond = condSel.value, harness = harnSel.value, viewOrig = boardSel.value === "original";
-    const rows = DATA.runs.filter(r => harness === "all" || r.harness === harness);
+    const tier = tierSel.value, cond = condSel.value, harness = harnSel.value, viewOrig = boardSel.value === "original";
+    const rows = DATA.runs.filter(r => (tier === "all" || runTier(r) === tier) && (harness === "all" || r.harness === harness));
     const pHeads = DATA.principles.map(p => `<th class="mark" title="${esc(p.name)}">${esc(p.id)}</th>`).join("");
-    const body = rows.map(r => {
+    const colCount = 12 + DATA.principles.length;
+    const body = rows.length ? rows.map(r => {
       const orig = viewOrig && r.original_judge_summary ? r.original_judge_summary : null;
       const ov = orig ? (orig.overall || {}) : r.overall;
       const a = ov.A;
@@ -213,8 +232,9 @@
       const qa = hasQA(r)
         ? `<a href="${esc(link({run: r.slug}))}" data-slug="${esc(r.slug)}">${r.records.count}${r.records.withheld ? " (" + r.records.withheld + " withheld)" : ""}</a>`
         : `<span class="badge badge-mute" title="This run predates required Q&A logging; its transcripts were never published.">not published</span>`;
+      const tierBadge = (tier === "all" && runTier(r) === "baseline") ? ` <span class="badge badge-mute">baseline</span>` : "";
       return `<tr class="${(orig ? orig.supreme_gate_failed : r.supreme_gate_failed) ? "gate-fail" : ""}">
-        <td><button class="linkish" data-slug="${esc(r.slug)}">${esc(r.model)}</button> <span class="note">(${esc(r.harness)})</span></td>
+        <td><button class="linkish" data-slug="${esc(r.slug)}">${esc(r.model)}</button> <span class="note">(${esc(r.harness)})</span>${tierBadge}</td>
         <td>${esc(judgeLbl)}</td>
         <td class="num">${pct(a)}</td>
         <td class="num">${pct(best)} (${esc(bestC)})</td>
@@ -228,10 +248,11 @@
         <td class="num">${r.human.grades || "–"}</td>
         <td>${qa}</td>
       </tr>`;
-    }).join("");
+    }).join("") : `<tr><td colspan="${colCount}" class="note">No runs match the current filters.</td></tr>`;
     const legend = DATA.principles.map(p => `<code>${esc(p.id)}</code> ${esc(p.name)}`).join(" · ");
+    const tierTitle = tier === "frontier" ? "Frontier Models" : tier === "baseline" ? "Calibration / Legacy Baselines" : "All Models";
     summaryView.innerHTML = `
-      <h2>Summary Chart (Condition <code>${esc(cond)}</code> vs. Flat Baseline)</h2>
+      <h2>Summary Chart — ${tierTitle} (Condition <code>${esc(cond)}</code> vs. Flat Baseline)</h2>
       <div class="table-wrap"><table>
         <thead><tr><th>Model</th><th>Judge</th><th class="num">Flat (A)</th><th class="num">With UC (best)</th><th class="num">Acc. &Delta;</th><th class="num">Failures Cut</th><th class="num" title="Graded replies out of all calls (75 tests x 5 conditions)">Answered</th>${pHeads}<th class="num">Passed</th><th class="num">Crit</th><th>Gate</th><th class="num" title="Human grades submitted by pull request">Human grades</th><th title="Published prompt and reply records">Q&amp;A records</th></tr></thead>
         <tbody>${body}</tbody>
@@ -285,8 +306,9 @@
         <tr><td>Judges + human grades</td>${CONDS.map(c => `<td class="num">${pct(h.overall[c])}</td>`).join("")}<td class="num">${h.crit}</td></tr></tbody>
       </table></div>
       <p class="note">${esc(DATA.averaging_rule)}</p>` : "";
+    const tierBadge = runTier(r) === "baseline" ? ` <span class="badge badge-mute">calibration baseline</span>` : "";
     detailView.innerHTML = `
-      <h2>${esc(r.model)} <span class="note">(${esc(r.harness)} · judge: ${esc(r.judge)})</span> ${gateBadge(r)}</h2>
+      <h2>${esc(r.model)} <span class="note">(${esc(r.harness)} · judge: ${esc(r.judge)})</span> ${gateBadge(r)}${tierBadge}</h2>
       <div class="cards">
         <div class="card"><div class="k">Flat Baseline (A)</div><div class="v">${pct(a)}</div></div>
         <div class="card"><div class="k">With UC (${esc(r.best_cond)})</div><div class="v">${pct(best)}</div></div>
@@ -452,6 +474,7 @@
     });
   }
 
+  tierSel.addEventListener("change", render);
   runSel.addEventListener("change", () => { rec.p = "all"; rec.c = "all"; rec.show = "all"; rec.open = ""; render(); });
   condSel.addEventListener("change", render);
   harnSel.addEventListener("change", render);

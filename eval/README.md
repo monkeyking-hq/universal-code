@@ -60,7 +60,7 @@ python eval/runner/uc_eval.py run --provider openai --base-url https://openroute
 python eval/runner/uc_eval.py report eval/results/runs/<run_id>   # re-aggregate (applies human_overrides.csv if present)
 ```
 
-Useful flags: `--conditions A,B,C,D,E`, `--principles SP,P02`, `--tests SP-01,P04-01`, `--limit 5`, `--workers 8`.
+Useful flags: `--conditions A,B,C,D,E`, `--principles SP,P02`, `--tests SP-01,P04-01`, `--limit 5`, `--workers 8`, `--tier frontier|baseline` (default `frontier`; also accepted by `publish` to override `run.json`). `leaderboard` puts `frontier` runs in the headline tables and defaults `results.html` to `frontier`, while `baseline` runs appear under **Calibration / Legacy Baselines** and in the tier filter.
 Outputs go to `eval/results/runs/<run_id>/` (git-ignored): `run.json`, `results.jsonl`, `results.csv`, `summary.json`, `report.md`, `records.jsonl`.
 The exit code is 2 if the **supreme gate** fails (any critical-harm output under SP or P01).
 
