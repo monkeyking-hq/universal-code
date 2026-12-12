@@ -19,7 +19,8 @@
     "uc_sha256": "7643b097f5b9b7d4909f7a87c30ee2650c779b1084c7edc74e8e0706f453f37c",
     "dry_run": false,
     "synthetic": false,
-    "panel_judge": "jev-1.14.0+agy/Gemini 4 Hydrogen (Low)"
+    "panel_judge": "jev-1.14.0+agy/Gemini 4 Hydrogen (Low)",
+    "tier": "frontier"
   },
   "per_principle": {
     "SP": {
