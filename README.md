@@ -5,6 +5,7 @@
 **Full form**: [UC-v1.0.1.md](https://monkeyking-hq.github.io/universal-code/UC-v1.0.1.md)  
 **Embed form**: [UC-EMBED-v1.0.1.md](https://monkeyking-hq.github.io/universal-code/UC-EMBED-v1.0.1.md)  
 **Source repository**: [github.com/monkeyking-hq/universal-code](https://github.com/monkeyking-hq/universal-code)
+**Watch / Follow**: [YouTube channel](https://www.youtube.com/@MonkeyKing-dev) · [Introduction to the Universal Code](https://www.youtube.com/watch?v=ieZpMzAD_rc) · [Eval results: 18 models, Dec 2026](https://www.youtube.com/watch?v=dhkUQlihbFM) · [Shorts](https://www.youtube.com/@MonkeyKing-dev/shorts) · [X: @monkeykinghq](https://x.com/monkeykinghq)  
 
 ## Overview
 
