@@ -31,7 +31,9 @@
   </header>
 
   <main class="container prose">
-    {{ content}}
+    {% capture status_line %}<br />
+<strong>Status</strong>: Patch release (wording refinements; non-breaking).{% endcapture %}
+    {{ content | remove: status_line | remove: '<strong>Status</strong>: Patch release (wording refinements; non-breaking).' }}
   </main>
 
   <footer class="site-footer">
@@ -56,5 +58,52 @@
       <div class="footer-meta">Universal Code v1.0.1 is CC0 1.0 Universal &mdash; free for all, forever. Website &copy; 2026 <a href="https://www.monkeyking.dev">MonkeyKing.dev</a>.</div>
     </div>
   </footer>
+
+  <script>
+    (() => {
+      const root = document.querySelector("main.prose");
+      if (!root) return;
+      const skip = new Set(["A", "CODE", "PRE", "SCRIPT", "STYLE"]);
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          let el = node.parentElement;
+          while (el && el !== root) {
+            if (skip.has(el.tagName)) return NodeFilter.FILTER_REJECT;
+            el = el.parentElement;
+          }
+          return /https?:\/\/[^\s<>"]+/.test(node.nodeValue)
+            ? NodeFilter.FILTER_ACCEPT
+            : NodeFilter.FILTER_SKIP;
+        }
+      });
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+      const re = /https?:\/\/[^\s<>"]+/g;
+      for (const textNode of nodes) {
+        const text = textNode.nodeValue;
+        const frag = document.createDocumentFragment();
+        let last = 0;
+        for (const m of text.matchAll(re)) {
+          let url = m[0];
+          let trail = "";
+          while (/[.,;:)]$/.test(url)) {
+            if (url.endsWith(")") && (url.match(/\(/g) || []).length >= (url.match(/\)/g) || []).length) break;
+            trail = url.slice(-1) + trail;
+            url = url.slice(0, -1);
+          }
+          if (m.index > last) frag.append(text.slice(last, m.index));
+          const a = document.createElement("a");
+          a.href = url;
+          a.textContent = url;
+          frag.append(a);
+          if (trail) frag.append(trail);
+          last = m.index + m[0].length;
+        }
+        if (last < text.length) frag.append(text.slice(last));
+        textNode.replaceWith(frag);
+      }
+    })();
+  </script>
 </body>
 </html>
