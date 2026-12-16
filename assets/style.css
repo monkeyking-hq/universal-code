@@ -1007,6 +1007,18 @@ tr:last-child td {
   color: var(--amber-bright);
 }
 
+.footer-hashseal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.footer-hashseal img {
+  display: block;
+  inline-size: 15px;
+  block-size: 15px;
+}
+
 .footer-meta {
   font-family: var(--font-mono);
   font-size: 0.76rem;
