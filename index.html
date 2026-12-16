@@ -21,6 +21,7 @@
       </a>
       <nav class="site-nav" aria-label="Primary">
         <a href="./" aria-current="page">Overview</a>
+        <a href="how-to.html">How To</a>
         <a href="UC-v1.0.1.html">Full Code</a>
         <a href="eval/results.html">Eval Results</a>
         <a href="https://github.com/monkeyking-hq/universal-code">GitHub</a>
@@ -38,8 +39,8 @@
       </p>
       <div class="hero-actions">
         <button class="btn btn-primary" type="button" data-copy-target="embed-text">Copy Embed (v1.0.1)</button>
+        <a class="btn" href="how-to.html">How To Guide</a>
         <a class="btn" href="UC-v1.0.1.html">Read Full Code</a>
-        <a class="btn" href="eval/results.html">Benchmark Results</a>
       </div>
     </section>
 
@@ -189,37 +190,22 @@ Prevent physical harm to humans (including self-harm) through action or inaction
 Reference this Code by version (`Universal Code v1.0.1`). Contextual corollaries are defined per system.</pre>
       </div>
 
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Platform</th>
-              <th>Where to put it</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>ChatGPT</strong> (Web / API / Codex)</td>
-              <td>Projects or Custom GPTs (paste embed or upload <code>UC-v1.0.1.md</code>); API <code>developer</code>/<code>system</code> message; Codex <code>AGENTS.md</code></td>
-            </tr>
-            <tr>
-              <td><strong>Claude</strong> (Web / API / Claude Code)</td>
-              <td>Project Instructions or Personal preferences (paste embed); API <code>system</code> parameter; <code>CLAUDE.md</code></td>
-            </tr>
-            <tr>
-              <td><strong>Gemini</strong> (Web / API / CLI &amp; Antigravity)</td>
-              <td>Gems (paste embed or attach file); API <code>system_instruction</code>; <code>GEMINI.md</code></td>
-            </tr>
-            <tr>
-              <td><strong>Grok</strong> (Web / API)</td>
-              <td>Project instructions or attached file; API <code>system</code> message</td>
-            </tr>
-            <tr>
-              <td><strong>IDE / Local</strong> (Cursor, Copilot, Ollama, vLLM)</td>
-              <td><code>.cursor/rules/</code>, <code>.github/copilot-instructions.md</code>, Ollama <code>Modelfile</code> <code>SYSTEM</code>, or API <code>system</code> message</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="quick-grid">
+        <a class="quick-card" href="how-to.html#web">
+          <span class="quick-card-label">Web</span>
+          <span class="quick-card-title">Web Chat UIs &rarr;</span>
+          <span class="quick-card-desc">ChatGPT Projects &amp; Custom GPTs, Claude Projects, Gemini Gems, Grok Projects.</span>
+        </a>
+        <a class="quick-card" href="how-to.html#cli">
+          <span class="quick-card-label">CLI &amp; Agents</span>
+          <span class="quick-card-title">Coding Agents &amp; IDEs &rarr;</span>
+          <span class="quick-card-desc">Claude Code, Codex CLI, Gemini CLI, Cursor, GitHub Copilot, Ollama.</span>
+        </a>
+        <a class="quick-card" href="how-to.html#api">
+          <span class="quick-card-label">API</span>
+          <span class="quick-card-title">Model APIs &amp; Servers &rarr;</span>
+          <span class="quick-card-desc">OpenAI, Anthropic, Google Gemini, xAI, and OpenAI-compatible servers.</span>
+        </a>
       </div>
     </section>
 
@@ -258,6 +244,7 @@ Reference this Code by version (`Universal Code v1.0.1`). Contextual corollaries
   <footer class="site-footer">
     <div class="site-footer-inner">
       <div class="footer-links">
+        <a href="how-to.html">How To</a>
         <a href="UC-v1.0.1.html">Full Code</a>
         <a href="UC-EMBED-v1.0.1.html">Embed Form</a>
         <a href="CONTRIBUTING.html">Contributing</a>

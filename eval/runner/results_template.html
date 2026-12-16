@@ -12,11 +12,11 @@
   :root {
     color-scheme: dark;
     --bg: #050308;
-    --bg-deep: #020203;
+    --bg-deep: rgba(5, 3, 8, 0.86);
     --fg: #e7e5dd;
     --muted: #a3a095;
-    --card: #0d0a1a;
-    --elevated: #141024;
+    --card: rgba(13, 10, 26, 0.82);
+    --elevated: rgba(20, 16, 36, 0.88);
     --border: rgba(231, 229, 221, 0.12);
     --accent: #f5a524;
     --accent-bright: #f8d28a;
@@ -32,15 +32,32 @@
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body {
+    position: relative;
+    isolation: isolate;
     font-family: var(--font-sans);
     background-color: var(--bg);
-    background-image: radial-gradient(ellipse 75% 42% at 50% -12%, rgba(245, 165, 36, 0.10), rgba(58, 37, 69, 0.14) 48%, transparent 78%);
-    background-repeat: no-repeat;
     color: var(--fg);
     margin: 0;
     padding: 0 0 2.5rem;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background: url("../assets/flower-fruit-mountain.svg") center center / cover no-repeat;
+    opacity: 0.35;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(5, 3, 8, 0.62) 0%, rgba(5, 3, 8, 0.45) 45%, rgba(5, 3, 8, 0.78) 100%);
   }
   .site-header {
     position: sticky;
@@ -176,6 +193,7 @@
     </a>
     <nav class="site-nav" aria-label="Primary">
       <a href="../">Overview</a>
+      <a href="../how-to.html">How To</a>
       <a href="../UC-v1.0.1.html">Full Code</a>
       <a href="results.html" aria-current="page">Eval Results</a>
       <a href="https://github.com/monkeyking-hq/universal-code">GitHub</a>
