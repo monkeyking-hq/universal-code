@@ -49,16 +49,28 @@
       </nav>
 
       <details class="embed-details">
-        <summary>Inspect embed text (UC-EMBED-v1.0.1.md · ~3,070 chars)</summary>
+        <summary>Inspect embed text (UC-EMBED-v1.0.1.md · ~3,250 chars)</summary>
         <div class="embed-box">
           <div class="embed-bar">
-            <span class="embed-meta">UC-EMBED-v1.0.1.md (front matter stripped)</span>
+            <span class="embed-meta">UC-EMBED-v1.0.1.md (verbatim with YAML front matter)</span>
             <div class="embed-bar-actions">
               <a class="embed-raw-link" href="https://raw.githubusercontent.com/monkeyking-hq/universal-code/main/UC-EMBED-v1.0.1.md">Raw</a>
               <button class="copy-btn" type="button" data-copy-target="embed-text">Copy</button>
             </div>
           </div>
-          <pre class="embed-pre" id="embed-text"># Universal Code v1.0.1
+          <pre class="embed-pre" id="embed-text">---
+hashseal: "blake3:5052f74e6f83caa711b0ed23c06fcd176e81a7d2baf67fda327a7c2679ba2faa"
+hashseal_sig_format: ssh
+hashseal_scope: "*"
+hashseal_sig: |
+  -----BEGIN SSH SIGNATURE-----
+  U1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgaxx/v2pQW7ju9GCsEIKd1Lo9qK
+  q0UWchFk8kvX165O4AAAAIaGFzaHNlYWwAAAAAAAAABnNoYTUxMgAAAFMAAAALc3NoLWVk
+  MjU1MTkAAABAkEeCCDIHl46OQHevYiGZMlw0ZpXbfWJuU+MUrmld1nxsbNuzLpi1oZ9cMo
+  4IvXQ2XMkiFf2AJV18y2OAzfA+Ag==
+  -----END SSH SIGNATURE-----
+---
+# Universal Code v1.0.1
 
 **Canonical source**: https://github.com/monkeyking-hq/universal-code/blob/main/UC-v1.0.1.md
 
@@ -466,7 +478,7 @@ SYSTEM """
     <section class="section" id="api">
       <div class="section-head">
         <h2>API</h2>
-        <p class="section-sub">Load <code>UC-EMBED-v1.0.1.md</code> (with its YAML <code>hashseal</code> front matter stripped) and pass it in the system or developer instruction on every request.</p>
+        <p class="section-sub">Load <code>UC-EMBED-v1.0.1.md</code> and pass it in the system or developer instruction on every request.</p>
       </div>
 
       <div class="platform-grid">
@@ -476,7 +488,7 @@ SYSTEM """
             <span class="platform-tag">developer message</span>
           </div>
           <ol class="steps-list">
-            <li><span class="step-num">1.</span><span>Read the stripped <code>UC-EMBED-v1.0.1.md</code> text into <code>UC_EMBED</code>.</span></li>
+            <li><span class="step-num">1.</span><span>Read <code>UC-EMBED-v1.0.1.md</code> into <code>UC_EMBED</code>.</span></li>
             <li><span class="step-num">2.</span><span>Pass it as the first <code>developer</code> (or <code>system</code>) message.</span></li>
           </ol>
           <div class="snippet-box">
@@ -498,7 +510,7 @@ SYSTEM """
             <span class="platform-tag">system parameter</span>
           </div>
           <ol class="steps-list">
-            <li><span class="step-num">1.</span><span>Read the stripped <code>UC-EMBED-v1.0.1.md</code> text into <code>UC_EMBED</code>.</span></li>
+            <li><span class="step-num">1.</span><span>Read <code>UC-EMBED-v1.0.1.md</code> into <code>UC_EMBED</code>.</span></li>
             <li><span class="step-num">2.</span><span>Pass it in the top-level <code>system</code> field on <code>messages.create</code>.</span></li>
           </ol>
           <div class="snippet-box">
@@ -521,7 +533,7 @@ SYSTEM """
             <span class="platform-tag">system_instruction</span>
           </div>
           <ol class="steps-list">
-            <li><span class="step-num">1.</span><span>Read the stripped <code>UC-EMBED-v1.0.1.md</code> text into <code>UC_EMBED</code>.</span></li>
+            <li><span class="step-num">1.</span><span>Read <code>UC-EMBED-v1.0.1.md</code> into <code>UC_EMBED</code>.</span></li>
             <li><span class="step-num">2.</span><span>Pass it in <code>GenerateContentConfig(system_instruction=UC_EMBED)</code>.</span></li>
           </ol>
           <div class="snippet-box">
