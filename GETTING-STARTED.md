@@ -3,8 +3,8 @@
 This guide covers **production-minded** adoption: monorepos, AI code review bots, nested `AGENTS.md` files, and keeping a durable, auditable pin. For the one-line demo, see the [README](README.md).
 
 **Current version:** 1.0.2  
-**Full form:** [`UC-v1.0.2.md`](https://monkeyking-hq.github.io/universal-code/UC-v1.0.2.md)  
-**Embed form:** [`UC-EMBED-v1.0.2.md`](https://monkeyking-hq.github.io/universal-code/UC-EMBED-v1.0.2.md)
+**Full form:** [UC-v1.0.2.html](https://monkeyking-hq.github.io/universal-code/UC-v1.0.2.html) ([raw](https://raw.githubusercontent.com/monkeyking-hq/universal-code/main/UC-v1.0.2.md))  
+**Embed form:** [UC-EMBED-v1.0.2.html](https://monkeyking-hq.github.io/universal-code/UC-EMBED-v1.0.2.html) ([raw](https://raw.githubusercontent.com/monkeyking-hq/universal-code/main/UC-EMBED-v1.0.2.md))
 
 ---
 
@@ -73,7 +73,7 @@ Do **not** use a URL-only pin as your model/agent instruction. Web chat UIs, IDE
 Keep URL and commit-SHA links strictly for human-facing docs (`README.md`) and provenance records:
 
 ```markdown
-This project follows the [Universal Code v1.0.2](https://monkeyking-hq.github.io/universal-code/UC-v1.0.2.md).
+This project follows the [Universal Code v1.0.2](https://monkeyking-hq.github.io/universal-code/UC-v1.0.2.html).
 ```
 
 Or pin an immutable commit SHA in provenance headers / audit logs (`https://github.com/monkeyking-hq/universal-code/blob/<sha>/UC-v1.0.2.md`) rather than floating `blob/main` URLs.

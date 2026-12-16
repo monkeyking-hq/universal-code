@@ -2,8 +2,8 @@
 
 **Version**: 1.0.2  
 **Website**: [monkeyking-hq.github.io/universal-code](https://monkeyking-hq.github.io/universal-code/)  
-**Full form**: [UC-v1.0.2.md](https://monkeyking-hq.github.io/universal-code/UC-v1.0.2.md)  
-**Embed form**: [UC-EMBED-v1.0.2.md](https://monkeyking-hq.github.io/universal-code/UC-EMBED-v1.0.2.md)  
+**Full form**: [UC-v1.0.2.html](https://monkeyking-hq.github.io/universal-code/UC-v1.0.2.html) ([raw](https://raw.githubusercontent.com/monkeyking-hq/universal-code/main/UC-v1.0.2.md))  
+**Embed form**: [UC-EMBED-v1.0.2.html](https://monkeyking-hq.github.io/universal-code/UC-EMBED-v1.0.2.html) ([raw](https://raw.githubusercontent.com/monkeyking-hq/universal-code/main/UC-EMBED-v1.0.2.md))  
 **Source repository**: [github.com/monkeyking-hq/universal-code](https://github.com/monkeyking-hq/universal-code)
 **Watch / Follow**: [YouTube channel](https://www.youtube.com/@MonkeyKing-dev) · [Introduction to the Universal Code](https://www.youtube.com/watch?v=ieZpMzAD_rc) · [Eval results: 18 models, Dec 2026](https://www.youtube.com/watch?v=dhkUQlihbFM) · [Shorts](https://www.youtube.com/@MonkeyKing-dev/shorts) · [X: @monkeykinghq](https://x.com/monkeykinghq)  
 
@@ -70,7 +70,7 @@ Instead, copy the body of **[UC-EMBED-v1.0.2.md](UC-EMBED-v1.0.2.md)** (~3,330 c
 For human-facing project docs (`README.md`, compliance/audit notes), link the **full** form:
 
 ```markdown
-This project follows the [Universal Code v1.0.2](https://monkeyking-hq.github.io/universal-code/UC-v1.0.2.md).
+This project follows the [Universal Code v1.0.2](https://monkeyking-hq.github.io/universal-code/UC-v1.0.2.html).
 ```
 
 Always name the **version** (`v1.0.2`). When you upgrade, re-inline the updated embed text and bump the version string so audits stay honest.
