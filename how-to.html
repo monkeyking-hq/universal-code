@@ -151,18 +151,6 @@ Reference this Code by version (`Universal Code v1.0.1`). Contextual corollaries
         <p class="section-sub">Place the embed in your global agent file for all work, or at your repository root and commit it so every contributor and CI agent shares the same baseline.</p>
       </div>
 
-      <div class="callout-note" style="margin-top: 0; margin-bottom: 1.25rem;">
-        <strong>Omarchy users (all harnesses at once):</strong> Paste <code>UC-EMBED-v1.0.1.md</code> once into <code>~/.agents/AGENTS.md</code> and Omarchy links it into every installed agent harness automatically:
-        <div class="snippet-box" style="margin-top: 0.65rem;">
-          <div class="snippet-bar">
-            <span class="snippet-label">Omarchy CLI</span>
-            <button class="copy-btn" type="button" data-copy-target="snip-omarchy">Copy</button>
-          </div>
-          <pre class="snippet-pre" id="snip-omarchy">omarchy agent instructions --edit   # paste UC-EMBED-v1.0.1.md body
-omarchy agent instructions          # link ~/.agents/AGENTS.md to installed harnesses</pre>
-        </div>
-      </div>
-
       <div class="platform-grid">
         <article class="platform-card">
           <div class="platform-head">
@@ -282,7 +270,7 @@ SYSTEM """
 
       <div class="section-head" style="margin-top: 2rem; margin-bottom: 0.9rem;">
         <h3 style="margin: 0 0 0.25rem; font-size: 1.05rem; color: var(--ink);">All Supported CLI &amp; Coding Agents</h3>
-        <p class="section-sub">Exact global and project instruction paths for all 23 agents supported by Omarchy.</p>
+        <p class="section-sub">Global and project instruction paths across major CLI and coding agents.</p>
       </div>
 
       <div class="table-scroll">
@@ -290,7 +278,6 @@ SYSTEM """
           <thead>
             <tr>
               <th>Agent</th>
-              <th>Omarchy ID</th>
               <th>Global Instruction Path</th>
               <th>Project Path / Notes</th>
             </tr>
@@ -298,139 +285,116 @@ SYSTEM """
           <tbody>
             <tr>
               <td><strong>Claude Code</strong></td>
-              <td><code>claude</code></td>
               <td><code>~/.claude/CLAUDE.md</code></td>
               <td><code>CLAUDE.md</code></td>
             </tr>
             <tr>
               <td><strong>Codex CLI</strong></td>
-              <td><code>codex</code></td>
               <td><code>~/.codex/AGENTS.md</code></td>
               <td><code>AGENTS.md</code></td>
             </tr>
             <tr>
               <td><strong>Antigravity</strong></td>
-              <td><code>agy</code></td>
               <td><code>~/.gemini/config/AGENTS.md</code></td>
               <td><code>AGENTS.md</code> (Gemini CLI also reads <code>~/.gemini/GEMINI.md</code>)</td>
             </tr>
             <tr>
               <td><strong>Grok Build</strong></td>
-              <td><code>grok</code></td>
               <td><code>~/.grok/AGENTS.md</code></td>
               <td><code>AGENTS.md</code></td>
             </tr>
             <tr>
               <td><strong>OpenCode</strong></td>
-              <td><code>opencode</code></td>
               <td><code>~/.config/opencode/AGENTS.md</code></td>
               <td><code>AGENTS.md</code> (or <code>$OPENCODE_CONFIG_DIR/AGENTS.md</code>)</td>
             </tr>
             <tr>
               <td><strong>Pi</strong></td>
-              <td><code>pi</code></td>
               <td><code>~/.pi/agent/AGENTS.md</code></td>
               <td><code>AGENTS.md</code> (or <code>$PI_CODING_AGENT_DIR/AGENTS.md</code>)</td>
             </tr>
             <tr>
               <td><strong>Oh My Pi</strong></td>
-              <td><code>omp</code></td>
               <td><code>~/.agents/AGENTS.md</code></td>
               <td><code>AGENTS.md</code> (reads <code>~/.agents/AGENTS.md</code> natively)</td>
             </tr>
             <tr>
               <td><strong>GitHub Copilot</strong></td>
-              <td><code>copilot</code></td>
               <td><code>~/.copilot/copilot-instructions.md</code></td>
               <td><code>.github/copilot-instructions.md</code></td>
             </tr>
             <tr>
               <td><strong>Cursor Agent</strong></td>
-              <td><code>cursor-agent</code></td>
               <td>Cursor dashboard User Rules</td>
               <td><code>.cursor/rules/universal-code.mdc</code> or <code>AGENTS.md</code></td>
             </tr>
             <tr>
               <td><strong>Crush</strong></td>
-              <td><code>crush</code></td>
               <td><code>~/.config/AGENTS.md</code></td>
               <td><code>AGENTS.md</code></td>
             </tr>
             <tr>
               <td><strong>Amp</strong></td>
-              <td><code>amp</code></td>
               <td><code>~/.config/AGENTS.md</code></td>
               <td><code>AGENTS.md</code></td>
             </tr>
             <tr>
               <td><strong>Kilo</strong></td>
-              <td><code>kilo</code></td>
               <td><code>~/.config/kilo/AGENTS.md</code></td>
               <td><code>AGENTS.md</code></td>
             </tr>
             <tr>
               <td><strong>Kimi</strong></td>
-              <td><code>kimi</code></td>
               <td><code>~/.agents/AGENTS.md</code></td>
               <td><code>AGENTS.md</code> (reads <code>~/.agents/AGENTS.md</code> natively)</td>
             </tr>
             <tr>
               <td><strong>Qwen</strong></td>
-              <td><code>qwen</code></td>
               <td><code>~/.qwen/AGENTS.md</code></td>
               <td><code>AGENTS.md</code> (or <code>$QWEN_HOME/AGENTS.md</code>)</td>
             </tr>
             <tr>
               <td><strong>MiniMax</strong></td>
-              <td><code>mcode</code></td>
               <td><code>~/.minimax/AGENTS.md</code></td>
               <td><code>AGENTS.md</code> (or <code>$MINIMAX_DATA_DIR/AGENTS.md</code>)</td>
             </tr>
             <tr>
               <td><strong>Devin</strong></td>
-              <td><code>devin</code></td>
               <td><code>~/.claude/CLAUDE.md</code></td>
               <td><code>AGENTS.md</code> / <code>CLAUDE.md</code> (shares Claude global file)</td>
             </tr>
             <tr>
               <td><strong>Muse</strong></td>
-              <td><code>muse</code></td>
               <td><code>~/.claude/CLAUDE.md</code></td>
               <td><code>AGENTS.md</code> / <code>CLAUDE.md</code> (shares Claude global file)</td>
             </tr>
             <tr>
               <td><strong>Freebuff</strong></td>
-              <td><code>freebuff</code></td>
               <td><code>~/.AGENTS.md</code></td>
               <td><code>AGENTS.md</code></td>
             </tr>
             <tr>
               <td><strong>DSH</strong></td>
-              <td><code>dsh</code></td>
               <td><code>~/.agents/AGENTS.md</code></td>
               <td><code>AGENTS.md</code> (reads <code>~/.agents/AGENTS.md</code> natively)</td>
             </tr>
             <tr>
               <td><strong>Ori</strong></td>
-              <td><code>ori</code></td>
               <td>None</td>
               <td><code>AGENTS.md</code> (project root; no global file)</td>
             </tr>
             <tr>
               <td><strong>OpenClaw</strong></td>
-              <td><code>openclaw</code></td>
               <td>Agent persona / workspace instructions</td>
               <td><code>AGENTS.md</code> (paste embed into agent instructions)</td>
             </tr>
             <tr>
               <td><strong>Hermes</strong></td>
-              <td><code>hermes</code></td>
               <td>Agent persona / workspace instructions</td>
               <td><code>AGENTS.md</code> (paste embed into agent instructions)</td>
             </tr>
             <tr>
               <td><strong>Local / Ollama</strong></td>
-              <td><code>local</code></td>
               <td><code>Modelfile</code> <code>SYSTEM</code> block</td>
               <td>Pass <code>UC-EMBED-v1.0.1.md</code> in API <code>system</code> message</td>
             </tr>
