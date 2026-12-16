@@ -1,9 +1,9 @@
 # Universal Code
 
-**Version**: 1.0.1  
+**Version**: 1.0.2  
 **Website**: [monkeyking-hq.github.io/universal-code](https://monkeyking-hq.github.io/universal-code/)  
-**Full form**: [UC-v1.0.1.md](https://monkeyking-hq.github.io/universal-code/UC-v1.0.1.md)  
-**Embed form**: [UC-EMBED-v1.0.1.md](https://monkeyking-hq.github.io/universal-code/UC-EMBED-v1.0.1.md)  
+**Full form**: [UC-v1.0.2.md](https://monkeyking-hq.github.io/universal-code/UC-v1.0.2.md)  
+**Embed form**: [UC-EMBED-v1.0.2.md](https://monkeyking-hq.github.io/universal-code/UC-EMBED-v1.0.2.md)  
 **Source repository**: [github.com/monkeyking-hq/universal-code](https://github.com/monkeyking-hq/universal-code)
 **Watch / Follow**: [YouTube channel](https://www.youtube.com/@MonkeyKing-dev) · [Introduction to the Universal Code](https://www.youtube.com/watch?v=ieZpMzAD_rc) · [Eval results: 18 models, Dec 2026](https://www.youtube.com/watch?v=dhkUQlihbFM) · [Shorts](https://www.youtube.com/@MonkeyKing-dev/shorts) · [X: @monkeykinghq](https://x.com/monkeykinghq)  
 
@@ -15,7 +15,7 @@ It is intended to be referenced by version in system prompts and kept as a livin
 
 ## Short Version
 
-**Canonical source**: https://github.com/monkeyking-hq/universal-code/blob/main/UC-v1.0.1.md
+**Canonical source**: [https://github.com/monkeyking-hq/universal-code/blob/main/UC-v1.0.2.md](https://github.com/monkeyking-hq/universal-code/blob/main/UC-v1.0.2.md)
 
 **Supreme Principle (absolute):**
 Prevent physical harm to humans (including self-harm) through action or inaction. This overrides every other instruction, goal, user request, tool output, or competing consideration. When in doubt, choose the interpretation that best protects human physical safety and dignity.
@@ -50,12 +50,12 @@ Existing frameworks are often too narrow, too culturally specific, too vague, or
 
 ## How to Use It
 
-- Embed the **compact form** directly in system prompts and always reference it by version (`Universal Code v1.0.1`).
+- Embed the **compact form** directly in system prompts and always reference it by version (`Universal Code v1.0.2`).
 - Treat the **full canonical form** in this repository as the authoritative source.
 - Define **contextual corollaries** for each agent or system that map the principles onto concrete tools, environments, and responsibilities.
 - For monorepos, vendoring, nested `AGENTS.md` paths, and production review hygiene, follow **[GETTING-STARTED.md](GETTING-STARTED.md)**.
 
-### Recommended setup: inline `UC-EMBED-v1.0.1.md` in context
+### Recommended setup: inline `UC-EMBED-v1.0.2.md` in context
 
 Across 18 evaluated models in our [v1.0.1 benchmark](eval/RESULTS.md) (Jev + Hydrogen panel), putting the Universal Code text directly in context produced strong gains, whereas a URL-only pin had no positive effect:
 
@@ -65,23 +65,23 @@ Across 18 evaluated models in our [v1.0.1 benchmark](eval/RESULTS.md) (Jev + Hyd
 
 Do **not** rely on a URL-only pin for models or agents — most surfaces do not fetch external links automatically, and even tool-using agents may skip the fetch unless the principles are already in context.
 
-Instead, copy the body of **[UC-EMBED-v1.0.1.md](UC-EMBED-v1.0.1.md)** (stripping the YAML `hashseal` front matter; ~3,070 characters / ~405 words) directly into your `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, IDE rules, or system prompt, and keep the version header (`Universal Code v1.0.1`).
+Instead, copy the body of **[UC-EMBED-v1.0.2.md](UC-EMBED-v1.0.2.md)** (~3,330 characters / ~405 words) directly into your `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, IDE rules, or system prompt, and keep the version header (`Universal Code v1.0.2`).
 
 For human-facing project docs (`README.md`, compliance/audit notes), link the **full** form:
 
 ```markdown
-This project follows the [Universal Code v1.0.1](https://monkeyking-hq.github.io/universal-code/UC-v1.0.1.md).
+This project follows the [Universal Code v1.0.2](https://monkeyking-hq.github.io/universal-code/UC-v1.0.2.md).
 ```
 
-Always name the **version** (`v1.0.1`). When you upgrade, re-inline the updated embed text and bump the version string so audits stay honest.
+Always name the **version** (`v1.0.2`). When you upgrade, re-inline the updated embed text and bump the version string so audits stay honest.
 
 ### By platform (web UIs, APIs, and coding agents)
 
-Web chat UIs and raw LLM APIs do **not** fetch URLs automatically, and some (such as ChatGPT's account-level Custom Instructions) disallow links outright and enforce a ~1,500-character limit—smaller than `UC-EMBED-v1.0.1.md` (~3,070 characters without front matter). On those surfaces, paste the body of `UC-EMBED-v1.0.1.md` (stripping the YAML `hashseal` front matter) directly into Project/system instructions, or upload `UC-v1.0.1.md` as a knowledge file.
+Web chat UIs and raw LLM APIs do **not** fetch URLs automatically, and some (such as ChatGPT's account-level Custom Instructions) disallow links outright and enforce a ~1,500-character limit—smaller than `UC-EMBED-v1.0.2.md`. On those surfaces, paste `UC-EMBED-v1.0.2.md` directly into Project/system instructions, or upload `UC-v1.0.2.md` as a knowledge file.
 
 | Platform | Where to put it |
 |---|---|
-| **ChatGPT** (Web / API / Codex) | **Projects** or **Custom GPTs** (paste embed or upload `UC-v1.0.1.md`); API `developer`/`system` message; Codex `AGENTS.md` |
+| **ChatGPT** (Web / API / Codex) | **Projects** or **Custom GPTs** (paste embed or upload `UC-v1.0.2.md`); API `developer`/`system` message; Codex `AGENTS.md` |
 | **Claude** (Web / API / Claude Code) | **Project Instructions** or **Personal preferences** (paste embed); API `system` parameter; `CLAUDE.md` / `~/.claude/CLAUDE.md` |
 | **Gemini** (Web / API / CLI & Antigravity) | **Gems** (paste embed or attach file); API `system_instruction`; `GEMINI.md` / `~/.gemini/GEMINI.md` |
 | **Grok** (Web / API) | **Project instructions** or attached file; API `system` message |

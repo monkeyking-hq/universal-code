@@ -5,7 +5,7 @@ layout: default
 
 # Alignment
 
-Universal Code v1.0.1 is a compact, agent-oriented ethical prior. It does not replace the frameworks governments and organizations actually use — it plugs into them. This page maps the Code to the major AI governance instruments so adopters can see exactly where it fits.
+Universal Code v1.0.2 is a compact, agent-oriented ethical prior. It does not replace the frameworks governments and organizations actually use — it plugs into them. This page maps the Code to the major AI governance instruments so adopters can see exactly where it fits.
 
 The relationship is consistent across all four: the frameworks supply governance machinery, measurement, and certification pathways. The Code supplies a short, versioned, absolute moral floor — primarily the Supreme Principle on physical harm — that agents and models can hold in context.
 
@@ -84,9 +84,9 @@ Every instrument in this table is either too large to fit in a context window, t
 ## How to Use This Mapping
 
 - **Adopters:** Cite this page when documenting why the Code sits inside your governance stack. Link it from your AI policy or compliance notes.
-- **Organizations:** Reference Universal Code v1.0.1 by version in your ISO 42001 AI policy or NIST RMF risk-treatment documentation.
+- **Organizations:** Reference Universal Code v1.0.2 by version in your ISO 42001 AI policy or NIST RMF risk-treatment documentation.
 - **Researchers:** The mapping is interpretive, not a formal crosswalk. A subcategory-level review against NIST's 72 subcategories or ISO's Annex A controls would require joint work with the standards bodies.
 
 ---
 
-*Universal Code v1.0.1 · CC0 1.0 Universal · This page is part of the public documentation and carries no additional restrictions.*
+*Universal Code v1.0.2 · CC0 1.0 Universal · This page is part of the public documentation and carries no additional restrictions.*
