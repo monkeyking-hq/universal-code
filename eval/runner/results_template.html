@@ -49,50 +49,64 @@
     background: rgba(5, 3, 8, 0.84);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 1.25rem;
+    border-block-end: 1px solid rgba(231, 229, 221, 0.10);
   }
   .site-header-inner {
-    padding: .75rem clamp(.75rem, 2vw, 1.75rem);
+    max-inline-size: 64rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 3vw, 2rem);
+    padding-block: 0.85rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: .65rem 1.25rem;
+    gap: 0.75rem 1.5rem;
   }
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: .55rem;
+    gap: 0.6rem;
     color: var(--fg);
     text-decoration: none;
     font-weight: 600;
-    font-size: .95rem;
+    letter-spacing: -0.01em;
   }
+  .brand:hover { color: var(--fg); }
+  .brand-mark {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    flex-shrink: 0;
+    display: block;
+  }
+  .brand-title { font-size: 0.98rem; }
   .version-pill {
     font-family: var(--font-mono);
-    font-size: .7rem;
+    font-size: 0.72rem;
+    font-weight: 500;
     color: var(--accent-bright);
     background: rgba(245, 165, 36, 0.10);
     border: 1px solid rgba(245, 165, 36, 0.24);
     border-radius: 999px;
-    padding: .08rem .45rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.1rem;
+    letter-spacing: 0.02em;
   }
   .site-nav {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: .4rem 1.1rem;
+    gap: 0.4rem 1.2rem;
   }
   .site-nav a {
     color: var(--muted);
     text-decoration: none;
-    font-size: .85rem;
+    font-size: 0.88rem;
     font-weight: 500;
+    transition: color 150ms ease;
   }
   .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--fg); }
   .site-nav a[aria-current="page"] { color: var(--accent-bright); }
-  main { width: 100%; max-width: none; margin: 0; padding: 0 clamp(.75rem, 2vw, 1.75rem); }
+  main { width: 100%; max-width: none; margin: 0; padding: 1.25rem clamp(.75rem, 2vw, 1.75rem) 0; }
   h1 { margin: 0 0 .25rem; font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.75rem); letter-spacing: -0.02em; }
   h2 { margin: 1.6rem 0 .6rem; font-size: 1.12rem; letter-spacing: -0.01em; }
   h3 { margin: 1rem 0 .4rem; font-size: .95rem; color: var(--accent-bright); }
@@ -156,8 +170,8 @@
 <header class="site-header">
   <div class="site-header-inner">
     <a class="brand" href="../">
-      <img src="../assets/favicon.svg" alt="" width="22" height="22">
-      <span>Universal Code</span>
+      <img class="brand-mark" src="../assets/favicon.svg" alt="" width="24" height="24">
+      <span class="brand-title">Universal Code</span>
       <span class="version-pill">v1.0.1</span>
     </a>
     <nav class="site-nav" aria-label="Primary">
