@@ -1,0 +1,24 @@
+title: Universal Code
+description: A simple, semantically versioned ethical foundation for AI agents, models, and systems.
+url: https://monkeyking-hq.github.io
+baseurl: /universal-code
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+
+exclude:
+  - eval/runner/
+  - .hashseal/
+  - .hashseal.json
+  - .hashseal.lock
+  - .hashseal.lock.sig
+  - .gitignore
+  - LICENSE
