@@ -215,6 +215,46 @@ button:focus-visible {
   border-block-end: 1px solid var(--rule);
 }
 
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-block-end: 0.75rem;
+}
+
+.hero-meta .eyebrow {
+  margin: 0;
+}
+
+.hashseal-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+  text-decoration: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding-inline: 0.55rem;
+  padding-block: 0.14rem;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.hashseal-link:hover {
+  color: var(--amber-bright);
+  border-color: var(--rule-amber);
+}
+
+.hashseal-link img {
+  display: block;
+  inline-size: 14px;
+  block-size: 14px;
+}
+
 .eyebrow {
   margin: 0 0 0.75rem;
   font-family: var(--font-mono);

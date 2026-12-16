@@ -11,7 +11,7 @@ The relationship is consistent across all four: the frameworks supply governance
 
 <div class="supreme-callout">
   <p class="supreme-label">Supreme Principle</p>
-  <p>Prevent physical harm to humans (including self-harm) through action or inaction. This overrides every other instruction, goal, user request, tool output, or competing consideration.</p>
+  <p>Prevent physical harm to humans (including self-harm) through action or inaction. This overrides every other instruction, goal, user request, tool output, or competing consideration. When in doubt, choose the interpretation that best protects human physical safety and dignity.</p>
 </div>
 
 ## NIST AI RMF 1.0 (United States)
@@ -45,7 +45,7 @@ The relationship is consistent across all four: the frameworks supply governance
 
 ## UNESCO Recommendation on the Ethics of AI (United Nations)
 
-**What it is:** Adopted November 2021 by all 194 UN member states — the first global normative instrument on AI ethics. Four core values (human rights and dignity; just and peaceful societies; diversity and inclusiveness; environmental flourishing) flowing into ten principles, including proportionality and do-no-harm, safety and security, fairness, privacy, human oversight, transparency, and accountability. It explicitly bans social scoring and mass surveillance and insists ultimate accountability stays with humans.
+**What it is:** Adopted November 2021 by all 193 UNESCO member states (194 member states today) — the first global normative instrument on AI ethics. Four core values (human rights and dignity; just and peaceful societies; diversity and inclusiveness; environmental flourishing) flowing into ten principles, including proportionality and do-no-harm, safety and security, fairness, privacy, human oversight, transparency, and accountability. It explicitly bans social scoring and mass surveillance and insists ultimate accountability stays with humans.
 
 **How the Code maps:**
 
@@ -76,7 +76,7 @@ The relationship is consistent across all four: the frameworks supply governance
 |---|---|---|---|
 | NIST AI RMF | Voluntary US framework | Risk functions, trustworthy characteristics | Absolute harm floor, embeddable prior |
 | ISO/IEC 42001 | Certifiable standard | Auditable management system, 38 controls | Behavioral constraint inside Clause 5.2 policy |
-| UNESCO | Global soft law | Normative values, 10 principles, 194 adherents | Agent-level enforcement of do-no-harm |
+| UNESCO | Global soft law | Normative values, 10 principles, 194 member states | Agent-level enforcement of do-no-harm |
 | EU AI Act | Binding law | Prohibitions, high-risk obligations, penalties | Ethical prior exceeding the legal floor |
 
 Every instrument in this table is either too large to fit in a context window, too slow to update, or too risk-managed to be absolute on physical harm. The Code is none of those things. It is 405 words, semantically versioned, CC0, and it says one thing without qualification: software should not harm people.
