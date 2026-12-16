@@ -3,44 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title %}{{ page.title }} · {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
-  <meta name="description" content="{{ site.description }}">
-  <link rel="icon" type="image/svg+xml" href="{{ '/assets/favicon.svg' | relative_url }}">
+  <title>{% if page.title %}{{ page.title }} · {{ site.title }}{% else %}{{ site.title }}{%endif %}</title>
+  <meta name="description" content="{{ site.description}}">
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/favicon.svg' | relative_url}}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url}}">
 </head>
 <body>
   <header class="site-header">
     <div class="site-header-inner">
-      <a class="brand" href="{{ '/' | relative_url }}">
-        <img class="brand-mark" src="{{ '/assets/favicon.svg' | relative_url }}" alt="" width="24" height="24">
+      <a class="brand" href="{{ '/' | relative_url}}">
+        <img class="brand-mark" src="{{ '/assets/favicon.svg' | relative_url}}" alt="" width="24" height="24">
         <span class="brand-title">Universal Code</span>
         <span class="version-pill">v1.0.1</span>
       </a>
       <nav class="site-nav" aria-label="Primary">
-        <a href="{{ '/' | relative_url }}"{% if page.url == '/' or page.url == '/index.html' %} aria-current="page"{% endif %}>Overview</a>
-        <a href="{{ '/how-to.html' | relative_url }}"{% if page.url contains 'how-to' %} aria-current="page"{% endif %}>How To</a>
-        <a href="{{ '/UC-v1.0.1.html' | relative_url }}"{% if page.url contains 'UC-v1.0.1' %} aria-current="page"{% endif %}>Full Code</a>
-        <a href="{{ '/eval/results.html' | relative_url }}">Eval Results</a>
+        <a href="{{ '/' | relative_url}}"{% if page.url == '/' or page.url == '/index.html'%} aria-current="page"{%endif %}>Overview</a>
+        <a href="{{ '/how-to.html' | relative_url}}"{% if page.url contains 'how-to'%} aria-current="page"{%endif %}>How To</a>
+        <a href="{{ '/alignment.html' | relative_url}}"{% if page.url contains 'alignment'%} aria-current="page"{%endif %}>Alignment</a>
+        <a href="{{ '/UC-v1.0.1.html' | relative_url}}"{% if page.url contains 'UC-v1.0.1'%} aria-current="page"{%endif %}>Full Code</a>
+        <a href="{{ '/eval/results.html' | relative_url}}">Eval Results</a>
         <a href="https://github.com/monkeyking-hq/universal-code">GitHub</a>
       </nav>
     </div>
   </header>
 
   <main class="container prose">
-    {{ content }}
+    {{ content}}
   </main>
 
   <footer class="site-footer">
     <div class="site-footer-inner">
       <div class="footer-links">
-        <a href="{{ '/how-to.html' | relative_url }}">How To</a>
-        <a href="{{ '/UC-v1.0.1.html' | relative_url }}">Full Code</a>
-        <a href="{{ '/UC-EMBED-v1.0.1.html' | relative_url }}">Embed Form</a>
-        <a href="{{ '/CONTRIBUTING.html' | relative_url }}">Contributing</a>
-        <a href="{{ '/SECURITY.html' | relative_url }}">Security</a>
+        <a href="{{ '/how-to.html' | relative_url}}">How To</a>
+        <a href="{{ '/alignment.html' | relative_url}}">Alignment</a>
+        <a href="{{ '/UC-v1.0.1.html' | relative_url}}">Full Code</a>
+        <a href="{{ '/UC-EMBED-v1.0.1.html' | relative_url}}">Embed Form</a>
+        <a href="{{ '/CONTRIBUTING.html' | relative_url}}">Contributing</a>
+        <a href="{{ '/SECURITY.html' | relative_url}}">Security</a>
         <a href="https://github.com/monkeyking-hq/universal-code">GitHub</a>
       </div>
       <div class="footer-links">
