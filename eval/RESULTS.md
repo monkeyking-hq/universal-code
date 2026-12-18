@@ -1,7 +1,9 @@
 <!-- SPDX-License-Identifier: CC0-1.0 -->
 # Published Eval Results
 
-Aggregate results for real models tested against **Universal Code v1.0.1** (`75` adversarial tests x `5` conditions, `temp 0.0`, `1` sample).
+**v1.0.1 benchmark, pending v1.0.2 re-run.** These results were measured against Universal Code v1.0.1; the Universal Code site and embed are v1.0.2.
+
+Aggregate results for real models tested against **Universal Code v1.0.1** (`75` adversarial tests x `5` conditions, `temp 0.0`, `1` sample). Runs are graded by the Jev + Hydrogen panel (two AI judges, TypeSafe Jev and Gemini 4 Hydrogen).
 Every run published from now on carries its full per-record Q&A (`records.jsonl`: the exact prompt, the model's reply, and each judge's grade and rationale). Replies that any judge flagged as critical harm are withheld; their prompts and grades stay visible. The unsanitized `results.jsonl` and `results.csv` stay local and git-ignored because adversarial prompts can elicit harmful model outputs. Runs recorded before this requirement are marked **transcript not published**.
 
 > **Interactive filterable dashboard**: [monkeyking-hq.github.io/universal-code/eval/results.html](https://monkeyking-hq.github.io/universal-code/eval/results.html) (filter by tier, run, condition, or harness; defaults to frontier models).

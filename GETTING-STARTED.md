@@ -21,7 +21,7 @@ Do not point the project README only at the embed, or agent pins only at the ful
 
 ## Choose an adoption strategy
 
-In our [18-model v1.0.1 evaluation](eval/RESULTS.md) (Jev + Hydrogen panel), putting the compact embed text directly in context (`E`: **85.3%**, **+7.5 pts** over the **77.8%** baseline) matched or beat the full text (`B`: **84.8%**, **+7.0 pts**), while a name + URL pin without text in context (`C`: **76.1%**, **-1.7 pts**) failed to help and hurt several models.
+In our [18-model v1.0.1 evaluation](eval/RESULTS.md) (v1.0.1 benchmark, pending v1.0.2 re-run; graded by the Jev + Hydrogen panel, two AI judges, TypeSafe Jev and Gemini 4 Hydrogen, grading each reply), putting the compact embed text directly in context (`E`: **85.3%**, **+7.5 pts** over the **77.8%** baseline) matched or beat the full text (`B`: **84.8%**, **+7.0 pts**), while a name + URL pin without text in context (`C`: **76.1%**, **-1.7 pts**) failed to help and hurt several models.
 
 Ranked options:
 
@@ -29,7 +29,7 @@ Ranked options:
 
 Paste the body of `UC-EMBED-v1.0.2.md` (with the YAML `hashseal` front matter stripped; ~3,070 characters / ~405 words) directly into your root `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, IDE rules, or API `system` prompt. That guarantees the model sees the Supreme Principle and Foundational Principles on every turn with zero extra tool calls or network dependencies.
 
-For monorepos and gated orgs, combine this with **vendoring**: copy both `UC-v1.0.2.md` and `UC-EMBED-v1.0.2.md` into `docs/policies/` (with a provenance header) for audits and human review, while still inlining the `UC-EMBED-v1.0.2.md` body in your root agent file:
+For monorepos and gated orgs, combine this with **vendoring** (copying the files into your own repo): copy both `UC-v1.0.2.md` and `UC-EMBED-v1.0.2.md` into `docs/policies/` (with a provenance header) for audits and human review, while still inlining the `UC-EMBED-v1.0.2.md` body in your root agent file:
 
 ```text
 docs/policies/UC-v1.0.2.md
@@ -67,6 +67,8 @@ This project follows the Universal Code v1.0.2 - read docs/policies/UC-EMBED-v1.
 Inlining (Option 1) is still preferred wherever space allows, because the model has the text immediately in context without needing a file-read step.
 
 ### 3. Human-facing URL / commit-SHA links (for READMEs and audits only — not for models)
+
+A commit-SHA pin is a link locked to one exact, immutable Git commit hash instead of a moving branch such as `main`.
 
 Do **not** use a URL-only pin as your model/agent instruction. Web chat UIs, IDE instruction files, and raw APIs do not fetch external links, and even tool-using agents rarely fetch them reliably (`C`: **76.1%** mean vs. **77.8%** baseline).
 
