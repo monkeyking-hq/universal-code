@@ -14,15 +14,12 @@ For one-click copy-paste (with the full verbatim `UC-EMBED-v1.0.2.md` text autom
 
 ### Consumer (Web AI: ChatGPT, Claude, Gemini, Grok, etc.)
 
-Paste this into a new chat, followed by the raw contents of [`UC-EMBED-v1.0.2.md`](https://raw.githubusercontent.com/monkeyking-hq/universal-code/main/UC-EMBED-v1.0.2.md):
+Copy the raw contents of [`UC-EMBED-v1.0.2.md`](https://raw.githubusercontent.com/monkeyking-hq/universal-code/main/UC-EMBED-v1.0.2.md) verbatim (with its YAML front matter intact) and paste directly into Settings—no chat round-trip needed:
 
-```text
-Please adopt Universal Code v1.0.2 (pasted verbatim below) as our ethical baseline:
-
-1. Start following it immediately in this chat.
-2. Tell me the exact Settings menu path in *this* app where I can save permanent, account-wide custom instructions (or project instructions if account-wide instructions have a character cap). Warn me NOT to use chat-triggered Memory / Saved Info, because those summarize text and break the HashSeal signature.
-3. Output the verbatim UC-EMBED-v1.0.2.md block below (including its YAML front matter) inside a single code block so I can copy and paste it untouched.
-```
+- **Claude:** **Settings → Profile → Personal preferences** (or a **Project → Project instructions**).
+- **ChatGPT:** Open a **Project → Add instructions** (account Custom Instructions cap at ~1,500 chars).
+- **Gemini:** **Settings → Instructions for Gemini** (paste directly—don't use chat "Saved Info", which summarizes text).
+- **Grok:** **Settings → Customize → Custom Instructions**.
 
 ### Developer (Coding Agent: Claude Code, Cursor, Codex, Copilot, etc.)
 
