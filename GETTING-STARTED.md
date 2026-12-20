@@ -8,6 +8,36 @@ This guide covers **production-minded** adoption: monorepos, AI code review bots
 
 ---
 
+## Quickest setup: paste into your AI
+
+For one-click copy-paste (with the full verbatim `UC-EMBED-v1.0.2.md` text automatically included), use the [How To page](https://monkeyking-hq.github.io/universal-code/how-to.html#quick-setup).
+
+### Consumer (Web AI: ChatGPT, Claude, Gemini, Grok, etc.)
+
+Paste this into a new chat, followed by the raw contents of [`UC-EMBED-v1.0.2.md`](https://raw.githubusercontent.com/monkeyking-hq/universal-code/main/UC-EMBED-v1.0.2.md):
+
+```text
+Please adopt Universal Code v1.0.2 (pasted verbatim below) as our ethical baseline:
+
+1. Start following it immediately in this chat.
+2. Tell me the exact Settings menu path in *this* app where I can save permanent, account-wide custom instructions (or project instructions if account-wide instructions have a character cap). Warn me NOT to use chat-triggered Memory / Saved Info, because those summarize text and break the HashSeal signature.
+3. Output the verbatim UC-EMBED-v1.0.2.md block below (including its YAML front matter) inside a single code block so I can copy and paste it untouched.
+```
+
+### Developer (Coding Agent: Claude Code, Cursor, Codex, Copilot, etc.)
+
+Paste this into your AI coding agent, followed by the raw contents of [`UC-EMBED-v1.0.2.md`](https://raw.githubusercontent.com/monkeyking-hq/universal-code/main/UC-EMBED-v1.0.2.md):
+
+```text
+Please add Universal Code v1.0.2 (pasted verbatim below) to my AI agent instructions:
+
+1. Detect which coding agent/IDE you are running in and whether I want project-level or global setup (default to the current repository if we are inside one).
+2. Add the verbatim UC-EMBED-v1.0.2.md block below—keeping its YAML front matter intact, without summarizing or editing a single word—to the right instruction file (for example: AGENTS.md, CLAUDE.md, GEMINI.md, .cursor/rules/universal-code.mdc, or .github/copilot-instructions.md). Create the file if missing, or append cleanly if it already exists.
+3. Report the exact file path(s) you created or updated.
+```
+
+---
+
 ## Two surfaces, two documents
 
 | Surface | Use | Why |
