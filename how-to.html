@@ -103,8 +103,8 @@ Reference this Code by version (`Universal Code v1.0.2`). Contextual corollaries
 
     <section class="section" id="quick-setup">
       <div class="section-head">
-        <h2>The Easy Way: Paste Into Your AI</h2>
-        <p class="section-sub">Skip hunting through menus and config files. Copy one prompt below and paste it straight into your AI—clicking Copy automatically includes the full verbatim <code>UC-EMBED-v1.0.2.md</code> text (with its HashSeal signature intact).</p>
+        <h2>The Easy Way</h2>
+        <p class="section-sub">Consumers: copy the verbatim <code>UC-EMBED-v1.0.2.md</code> text and paste it straight into Settings (no chat round-trip needed). Developers: copy one prompt and paste it into your AI coding agent so it installs the file for you.</p>
       </div>
 
       <div class="platform-grid">
@@ -113,30 +113,16 @@ Reference this Code by version (`Universal Code v1.0.2`). Contextual corollaries
             <h3>For Consumers (ChatGPT, Claude, Gemini, Grok, etc.)</h3>
             <span class="platform-tag">Account-wide</span>
           </div>
+          <p>
+            <button class="btn btn-primary" type="button" data-copy-target="embed-text">Copy Embed (v1.0.2)</button>
+          </p>
           <ol class="steps-list">
-            <li><span class="step-num">1.</span><span>Click <strong>Copy Consumer Prompt</strong> below.</span></li>
-            <li><span class="step-num">2.</span><span>Paste it into a new chat with your AI.</span></li>
-            <li><span class="step-num">3.</span><span>Follow the exact Settings path it gives you and paste the verbatim block.</span></li>
+            <li><span class="step-num">&bull;</span><span><strong>Claude:</strong> <strong>Settings &rarr; Profile &rarr; Personal preferences</strong> (or a <strong>Project &rarr; Project instructions</strong>).</span></li>
+            <li><span class="step-num">&bull;</span><span><strong>ChatGPT:</strong> Open a <strong>Project &rarr; Add instructions</strong> (account Custom Instructions cap at ~1,500 chars).</span></li>
+            <li><span class="step-num">&bull;</span><span><strong>Gemini:</strong> <strong>Settings &rarr; Instructions for Gemini</strong> (paste directly&mdash;don&rsquo;t use chat &ldquo;Saved Info&rdquo;, which summarizes text).</span></li>
+            <li><span class="step-num">&bull;</span><span><strong>Grok:</strong> <strong>Settings &rarr; Customize &rarr; Custom Instructions</strong>.</span></li>
           </ol>
-          <div class="snippet-box">
-            <div class="snippet-bar">
-              <span class="snippet-label">Prompt · Web &amp; Consumer AI</span>
-              <button class="copy-btn" type="button" data-copy-target="prompt-consumer" data-copy-append="embed-text">Copy Consumer Prompt</button>
-            </div>
-            <pre class="snippet-pre" id="prompt-consumer">Please adopt Universal Code v1.0.2 (pasted verbatim below) as our
-ethical baseline:
-
-1. Start following it immediately in this chat.
-2. Tell me the exact Settings menu path in *this* app where I can
-   save permanent, account-wide custom instructions (or project
-   instructions if account-wide instructions have a character cap).
-   Warn me NOT to use chat-triggered Memory / Saved Info, because
-   those summarize text and break the HashSeal signature.
-3. Output the verbatim UC-EMBED-v1.0.2.md block below (including
-   its YAML front matter) inside a single code block so I can
-   copy and paste it untouched.</pre>
-          </div>
-          <p class="platform-note">Includes the full verbatim <code>UC-EMBED-v1.0.2.md</code> text when copied.</p>
+          <p class="platform-note">Pasting directly into Settings saves the signed embed verbatim&mdash;no chat round-trip needed.</p>
         </article>
 
         <article class="platform-card">
