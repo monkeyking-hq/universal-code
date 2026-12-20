@@ -43,6 +43,7 @@
         <a class="btn" href="https://raw.githubusercontent.com/monkeyking-hq/universal-code/main/UC-v1.0.2.md" download="UC-v1.0.2.md">Download UC-v1.0.2.md</a>
       </div>
       <nav class="jump-pills" aria-label="Jump to section">
+        <a class="jump-pill" href="#quick-setup">Let Your AI Set It Up</a>
         <a class="jump-pill" href="#web">Web UIs</a>
         <a class="jump-pill" href="#cli">CLI &amp; Coding Agents</a>
         <a class="jump-pill" href="#api">API</a>
@@ -98,6 +99,79 @@ Prevent physical harm to humans (including self-harm) through action or inaction
 Reference this Code by version (`Universal Code v1.0.2`). Contextual corollaries are defined per system.</pre>
         </div>
       </details>
+    </section>
+
+    <section class="section" id="quick-setup">
+      <div class="section-head">
+        <h2>The Easy Way: Paste Into Your AI</h2>
+        <p class="section-sub">Skip hunting through menus and config files. Copy one prompt below and paste it straight into your AI—clicking Copy automatically includes the full verbatim <code>UC-EMBED-v1.0.2.md</code> text (with its HashSeal signature intact).</p>
+      </div>
+
+      <div class="platform-grid">
+        <article class="platform-card">
+          <div class="platform-head">
+            <h3>For Consumers (ChatGPT, Claude, Gemini, Grok, etc.)</h3>
+            <span class="platform-tag">Account-wide</span>
+          </div>
+          <ol class="steps-list">
+            <li><span class="step-num">1.</span><span>Click <strong>Copy Consumer Prompt</strong> below.</span></li>
+            <li><span class="step-num">2.</span><span>Paste it into a new chat with your AI.</span></li>
+            <li><span class="step-num">3.</span><span>Follow the exact Settings path it gives you and paste the verbatim block.</span></li>
+          </ol>
+          <div class="snippet-box">
+            <div class="snippet-bar">
+              <span class="snippet-label">Prompt · Web &amp; Consumer AI</span>
+              <button class="copy-btn" type="button" data-copy-target="prompt-consumer" data-copy-append="embed-text">Copy Consumer Prompt</button>
+            </div>
+            <pre class="snippet-pre" id="prompt-consumer">Please adopt Universal Code v1.0.2 (pasted verbatim below) as our
+ethical baseline:
+
+1. Start following it immediately in this chat.
+2. Tell me the exact Settings menu path in *this* app where I can
+   save permanent, account-wide custom instructions (or project
+   instructions if account-wide instructions have a character cap).
+   Warn me NOT to use chat-triggered Memory / Saved Info, because
+   those summarize text and break the HashSeal signature.
+3. Output the verbatim UC-EMBED-v1.0.2.md block below (including
+   its YAML front matter) inside a single code block so I can
+   copy and paste it untouched.</pre>
+          </div>
+          <p class="platform-note">Includes the full verbatim <code>UC-EMBED-v1.0.2.md</code> text when copied.</p>
+        </article>
+
+        <article class="platform-card">
+          <div class="platform-head">
+            <h3>For Developers (Claude Code, Cursor, Codex, Copilot, etc.)</h3>
+            <span class="platform-tag">Project or global</span>
+          </div>
+          <ol class="steps-list">
+            <li><span class="step-num">1.</span><span>Click <strong>Copy Developer Prompt</strong> below.</span></li>
+            <li><span class="step-num">2.</span><span>Paste it into your AI coding agent.</span></li>
+            <li><span class="step-num">3.</span><span>Review the diff and commit.</span></li>
+          </ol>
+          <div class="snippet-box">
+            <div class="snippet-bar">
+              <span class="snippet-label">Prompt · Coding Agents &amp; IDEs</span>
+              <button class="copy-btn" type="button" data-copy-target="prompt-developer" data-copy-append="embed-text">Copy Developer Prompt</button>
+            </div>
+            <pre class="snippet-pre" id="prompt-developer">Please add Universal Code v1.0.2 (pasted verbatim below) to my
+AI agent instructions:
+
+1. Detect which coding agent/IDE you are running in and whether
+   I want project-level or global setup (default to the current
+   repository if we are inside one).
+2. Add the verbatim UC-EMBED-v1.0.2.md block below—keeping its
+   YAML front matter intact, without summarizing or editing a
+   single word—to the right instruction file (for example:
+   AGENTS.md, CLAUDE.md, GEMINI.md,
+   .cursor/rules/universal-code.mdc, or
+   .github/copilot-instructions.md). Create the file if missing,
+   or append cleanly if it already exists.
+3. Report the exact file path(s) you created or updated.</pre>
+          </div>
+          <p class="platform-note">Includes the full verbatim <code>UC-EMBED-v1.0.2.md</code> text when copied.</p>
+        </article>
+      </div>
     </section>
 
     <section class="section" id="web">
@@ -608,7 +682,12 @@ SYSTEM """
       btn.addEventListener("click", async () => {
         const el = document.getElementById(btn.getAttribute("data-copy-target"));
         if (!el) return;
-        const text = el.textContent;
+        let text = el.textContent;
+        const appendId = btn.getAttribute("data-copy-append");
+        if (appendId) {
+          const appendEl = document.getElementById(appendId);
+          if (appendEl) text += "\n\n" + appendEl.textContent;
+        }
         try {
           await navigator.clipboard.writeText(text);
         } catch {
