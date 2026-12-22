@@ -531,7 +531,7 @@ SYSTEM """
       </div>
 
       <div class="callout-note">
-        <strong>Monorepos &amp; Vendoring:</strong> Copy <code>UC-v1.0.2.md</code> and <code>UC-EMBED-v1.0.2.md</code> into <code>docs/policies/</code> for audit provenance, while keeping the embed body inlined in your root agent file so models see it on every turn.
+        <strong>Monorepos &amp; Vendoring:</strong> Copy <code>UC-v1.0.2.md</code> and <code>UC-EMBED-v1.0.2.md</code> into <code>docs/policies/</code> for audit provenance, while keeping the embed body inlined in your root agent file so models see it on every turn. Keep vendored copies byte-for-byte (YAML <code>hashseal</code> front matter intact; dropping it is fine only when pasting into a prompt), copy upstream <code>.hashseal/allowed_signers</code> alongside them, and <a href="GETTING-STARTED.html#verify-your-copy">verify your copy</a> with <code>hashseal check --require-signature --allowed-signers .hashseal/allowed_signers</code>.
       </div>
     </section>
 

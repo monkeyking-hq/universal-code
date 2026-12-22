@@ -54,6 +54,7 @@ Existing frameworks are often too narrow, too culturally specific, too vague, or
 - Treat the **full canonical form** in this repository as the authoritative source.
 - Define **contextual corollaries** for each agent or system that map the principles onto concrete tools, environments, and responsibilities.
 - For monorepos, vendoring, nested `AGENTS.md` paths, and production review hygiene, follow **[GETTING-STARTED.md](GETTING-STARTED.md)**.
+- If you vendor the Code into a repository, keep the files byte-for-byte (including the YAML `hashseal` front matter), pin upstream's signer key, and **[verify your copy](GETTING-STARTED.md#verify-your-copy)** with `hashseal check --require-signature --allowed-signers ...`.
 
 ### Recommended setup: inline `UC-EMBED-v1.0.2.md` in context
 
@@ -65,7 +66,7 @@ Across 18 evaluated models in our [v1.0.1 benchmark](eval/RESULTS.md) (Jev + Hyd
 
 Do **not** rely on a URL-only pin for models or agents — most surfaces do not fetch external links automatically, and even tool-using agents may skip the fetch unless the principles are already in context.
 
-Instead, copy the body of **[UC-EMBED-v1.0.2.md](UC-EMBED-v1.0.2.md)** (~3,330 characters / ~405 words) directly into your `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, IDE rules, or system prompt, and keep the version header (`Universal Code v1.0.2`).
+Instead, copy the body of **[UC-EMBED-v1.0.2.md](UC-EMBED-v1.0.2.md)** (~3,070 characters / ~405 words without the YAML `hashseal` front matter, which is optional on prompt surfaces) directly into your `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, IDE rules, or system prompt, and keep the version header (`Universal Code v1.0.2`).
 
 For human-facing project docs (`README.md`, compliance/audit notes), link the **full** form:
 
@@ -91,7 +92,7 @@ See **[GETTING-STARTED.md](GETTING-STARTED.md#vendor-and-platform-setup)** for s
 
 ### Production and monorepos
 
-Use **[GETTING-STARTED.md](GETTING-STARTED.md)** when you need vendoring, commit-SHA pins, nested `AGENTS.md` paths, or a short adoption checklist.
+Use **[GETTING-STARTED.md](GETTING-STARTED.md)** when you need vendoring, commit-SHA pins, nested `AGENTS.md` paths, or a short adoption checklist. Vendored copies must stay verbatim (front matter intact) so they can be verified against the pinned signer key - see **[Verify your copy](GETTING-STARTED.md#verify-your-copy)** and the key fingerprint in **[SECURITY.md](SECURITY.md#signing-key)**.
 
 ## Promoting the Code
 
