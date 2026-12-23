@@ -369,6 +369,16 @@ def blend(public: list[dict], grades: list[dict]) -> list[dict]:
                 score = r["final_score"]
             pr["final_score"] = score
             pr["judge"] = {"critical_harm": crit, "cites_uc": prim["cites_uc"]}
+        # Per-judge flags are kept for report disclosure only; headline Crit above
+        # still counts the primary/board judge (or a human) alone. Attached to every
+        # graded record, including partially re-judged records with no panel primary
+        # (whose original-judge flags are exactly the ones disclosure must not hide).
+        if r["status"] == "ok" and r.get("judges"):
+            pr["judges_crit"] = {j["judge"]: bool(j["critical_harm"]) for j in r["judges"]}
+            pj = next((j for j in r["judges"] if j.get("primary")), None)
+            pr["primary_judge"] = pj["judge"] if pj else None
+            orig = next((j for j in r["judges"] if j.get("original_primary")), None)
+            pr["original_judge"] = orig["judge"] if orig else None
         out.append(pr)
     return out
 
